@@ -1,0 +1,26 @@
+{
+  "project": "llm-mindmap",
+  "phase": "fixes-and-features",
+  "steps": [
+    {
+      "step": 0,
+      "name": "mindmap-fixes",
+      "status": "completed"
+    },
+    {
+      "step": 1,
+      "name": "markdown-import-export",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "grok-provider",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "streaming-mindmap",
+      "status": "pending"
+    }
+  ]
+}

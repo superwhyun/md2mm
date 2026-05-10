@@ -9,6 +9,7 @@ import { toast } from '../../lib/toast.js';
 interface MindMapCanvasProps {
     data: MindMapData;
     onEditCallout?: (nodeId: string) => void;
+    mindRef?: React.MutableRefObject<InstanceType<typeof MindElixir> | null>;
 }
 
 interface ContextMenuState {
@@ -17,9 +18,10 @@ interface ContextMenuState {
     y: number;
 }
 
-export function MindMapCanvas({ data, onEditCallout }: MindMapCanvasProps) {
+export function MindMapCanvas({ data, onEditCallout, mindRef: externalMindRef }: MindMapCanvasProps) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const mindRef = useRef<InstanceType<typeof MindElixir> | null>(null);
+    const internalMindRef = useRef<InstanceType<typeof MindElixir> | null>(null);
+    const mindRef = externalMindRef || internalMindRef;
     const previousTopicRef = useRef<string>('');
     const { updateNode, addChildNode, deleteNode, updateCallout, setIsDirty } = useStore();
 
@@ -119,30 +121,20 @@ export function MindMapCanvas({ data, onEditCallout }: MindMapCanvasProps) {
 
     const handleAddChild = useCallback(() => {
         if (contextMenu) {
-            addChildNode(contextMenu.nodeId);
+            const newId = addChildNode(contextMenu.nodeId);
             setIsDirty(true);
 
             // 새 노드 추가 후 편집 모드 진입
             setTimeout(() => {
-                if (mindRef.current) {
-                    const mindData = mindRef.current.getData();
-                    const findLastAddedNode = (node: { id: string; children?: { id: string }[] }): string | null => {
-                        if (node.children && node.children.length > 0) {
-                            return node.children[node.children.length - 1].id;
-                        }
-                        return null;
-                    };
-                    const newNodeId = findLastAddedNode(mindData.nodeData);
-                    if (newNodeId) {
-                        const nodeEle = mindRef.current.container.querySelector(`[data-id="${newNodeId}"]`);
-                        if (nodeEle) {
-                            (mindRef.current as unknown as { beginEdit: (ele: Element) => void }).beginEdit(nodeEle);
-                        }
+                if (mindRef.current && newId) {
+                    const nodeEle = mindRef.current.container.querySelector(`[data-id="${newId}"]`);
+                    if (nodeEle) {
+                        (mindRef.current as unknown as { beginEdit: (ele: Element) => void }).beginEdit(nodeEle);
                     }
                 }
             }, 100);
         }
-    }, [contextMenu, addChildNode, setIsDirty]);
+    }, [contextMenu, addChildNode, setIsDirty, mindRef]);
 
     const handleAddCallout = useCallback(() => {
         if (contextMenu) {

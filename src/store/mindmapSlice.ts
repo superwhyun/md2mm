@@ -11,7 +11,7 @@ export interface MindmapSlice {
     redoStack: MindMapNode[];
     setMindMap: (data: MindMapData) => void;
     updateNode: (id: string, topic: string) => void;
-    addChildNode: (parentId: string) => void;
+    addChildNode: (parentId: string) => string | undefined;
     deleteNode: (id: string) => void;
     updateCallout: (nodeId: string, text: string) => void;
     deleteCallout: (nodeId: string) => void;
@@ -110,7 +110,7 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
 
     addChildNode: (parentId: string) => {
         const { data, _pushUndo } = get();
-        if (!data) return;
+        if (!data) return undefined;
 
         // undo 스택에 현재 상태 저장
         _pushUndo(data.nodeData);
@@ -125,6 +125,8 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
         const updatedData = { ...data, nodeData: updatedNodeData };
         set({ data: updatedData, isDirty: true, redoStack: [] });
         storageSet(STORAGE_KEYS.MINDMAP, updatedData);
+        
+        return newChild.id;
     },
 
     deleteNode: (id: string) => {

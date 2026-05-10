@@ -52,6 +52,7 @@ export function RightPanel() {
                 <MindMapCanvas
                     data={data}
                     onEditCallout={setEditingCalloutId}
+                    mindRef={mindRef}
                 />
                 <CalloutOverlay
                     data={data}

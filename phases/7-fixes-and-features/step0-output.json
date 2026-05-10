@@ -1,0 +1,21 @@
+{
+  "summary": "마인드맵 조작 및 노드 추가 관련 UI 버그들을 해결했습니다.",
+  "completed_work": [
+    "mindmapSlice의 addChildNode 메서드가 생성된 노드 ID를 리턴하도록 수정",
+    "MindMapCanvas 컴포넌트가 부모 컴포넌트로부터 mindRef를 전달받아 사용하도록 구조 변경",
+    "RightPanel 컴포넌트에서 MindMapCanvas에 mindRef 프로퍼티 전달하여 CalloutOverlay 및 MindMapControls와 인스턴스 연결 공유",
+    "노드 추가 후 새 노드를 찾을 때 addChildNode가 리턴한 ID를 기반으로 querySelector를 수행하도록 수정하여 포커스 버그 해결"
+  ],
+  "files_changed": [
+    "src/store/mindmapSlice.ts",
+    "src/components/mindmap/MindMapCanvas.tsx",
+    "src/components/layout/RightPanel.tsx"
+  ],
+  "decisions": [
+    "MindMapCanvas 내부에 캡슐화되어 있던 mindRef를 부모 레벨(RightPanel)에서 주입받을 수 있도록 변경함으로써, 조작 패널(MindMapControls) 및 메모 모달(CalloutOverlay)에서 동일한 MindElixir 인스턴스를 참조할 수 있게 함."
+  ],
+  "verification": "npm run build 명령을 통해 정상 빌드됨을 확인. 마인드맵 하위 노드 추가 후 텍스트 입력 및 엔터 동작, 메모 팝업 표시, 우측 하단 줌 인/아웃 컨트롤 아이콘 정상 동작 예상됨.",
+  "next_actions": [
+    "Phase 7, Step 1: Markdown Import/Export 기능 구현 (마크다운 파일을 직접 업로드해 마인드맵으로 렌더링하고 다운로드 하는 기능)"
+  ]
+}
