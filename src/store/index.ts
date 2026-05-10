@@ -79,7 +79,8 @@ export const useStore = create<Store>((set, get, api) => ({
             const { system, user } = buildSynthesisPrompt(
                 inputs,
                 settings.synthesisLanguage,
-                settings.synthesisDepth
+                settings.synthesisDepth,
+                settings.customPrompt
             );
 
             // LLM 호출 (스트리밍 모드)

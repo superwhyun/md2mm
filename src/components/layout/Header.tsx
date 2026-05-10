@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { Gear, Download } from '@phosphor-icons/react';
+import { Gear, Download, Code } from '@phosphor-icons/react';
 import { SettingsModal } from '../settings/SettingsModal.js';
 import { ExportMenu } from '../export/ExportMenu.js';
+import { RawDataModal } from '../raw-data/RawDataModal.js';
+import { useStore } from '../../store/index.js';
 
 export function Header() {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+    const [isRawDataOpen, setIsRawDataOpen] = useState(false);
+    const rawResponse = useStore((state) => state.rawResponse);
 
     return (
         <>
@@ -53,6 +57,15 @@ export function Header() {
 
                 <div className="flex items-center gap-1">
                     <button
+                        onClick={() => setIsRawDataOpen(true)}
+                        className="p-2 rounded-lg transition-all hover:bg-zinc-100 active:scale-[0.98]"
+                        aria-label="View Raw Data"
+                        style={{ color: 'var(--color-text-muted)' }}
+                        title="합성된 데이터 원본 보기"
+                    >
+                        <Code size={20} weight="regular" />
+                    </button>
+                    <button
                         onClick={() => setIsSettingsOpen(true)}
                         className="p-2 rounded-lg transition-all hover:bg-zinc-100 active:scale-[0.98]"
                         aria-label="Settings"
@@ -78,6 +91,11 @@ export function Header() {
             </header>
 
             <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+            <RawDataModal
+                isOpen={isRawDataOpen}
+                onClose={() => setIsRawDataOpen(false)}
+                rawData={rawResponse}
+            />
         </>
     );
 }

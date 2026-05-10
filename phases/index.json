@@ -36,6 +36,10 @@
       "name": "testing",
       "status": "completed",
       "description": "순수 함수 단위 테스트(Vitest), API 엔드포인트 테스트(curl + supertest)"
+    },
+    {
+      "dir": "6-prompt-customization",
+      "status": "pending"
     }
   ]
 }

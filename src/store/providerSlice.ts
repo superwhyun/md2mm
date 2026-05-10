@@ -18,6 +18,7 @@ const defaultSettings: AppSettings = {
     defaultProviderId: null,
     synthesisLanguage: 'ko',
     synthesisDepth: 'medium',
+    customPrompt: '',
 };
 
 export const createProviderSlice: StateCreator<ProviderSlice> = (set, get) => ({

@@ -7,7 +7,7 @@ interface AppLayoutProps {
 
 export function AppLayout({ leftPanel, rightPanel }: AppLayoutProps) {
     return (
-        <div className="flex flex-col" style={{ width: '100%', minHeight: '100dvh' }}>
+        <div className="flex flex-col overflow-hidden" style={{ width: '100%', height: '100dvh' }}>
             <Header />
 
             <div className="flex flex-1 overflow-hidden">

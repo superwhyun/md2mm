@@ -41,6 +41,7 @@ export type AppSettings = {
     defaultProviderId: string | null;
     synthesisLanguage: SynthesisLanguage;
     synthesisDepth: SynthesisDepth;
+    customPrompt?: string;
 };
 
 export type SynthesisStatus = 'idle' | 'loading' | 'success' | 'error';
