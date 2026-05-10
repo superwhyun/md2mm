@@ -15,12 +15,18 @@ export interface SynthesisSlice {
     parseError: string | null;
     error: SynthesisError | null;
     abortController: AbortController | null;
+    /** 스트리밍 중에 누적된 부분 텍스트 */
+    streamingText: string | null;
+    /** 스트리밍 중에 받은 총 바이트 수 */
+    streamingBytes: number;
     setStatus: (status: SynthesisStatus) => void;
     setRawResponse: (response: string | null) => void;
     setParsedResult: (result: MindMapData | null) => void;
     setParseError: (error: string | null) => void;
     setError: (error: SynthesisError | null) => void;
     setAbortController: (controller: AbortController | null) => void;
+    setStreamingText: (text: string | null) => void;
+    addStreamingBytes: (bytes: number) => void;
     cancelSynthesis: () => void;
     clearError: () => void;
     reset: () => void;
@@ -33,6 +39,8 @@ const initialState = {
     parseError: null,
     error: null,
     abortController: null,
+    streamingText: null,
+    streamingBytes: 0,
 };
 
 export const createSynthesisSlice: StateCreator<SynthesisSlice> = (set, get) => ({
@@ -51,6 +59,11 @@ export const createSynthesisSlice: StateCreator<SynthesisSlice> = (set, get) => 
     setAbortController: (abortController: AbortController | null) =>
         set({ abortController }),
 
+    setStreamingText: (streamingText: string | null) => set({ streamingText }),
+
+    addStreamingBytes: (bytes: number) =>
+        set((state) => ({ streamingBytes: state.streamingBytes + bytes })),
+
     cancelSynthesis: () => {
         const { abortController } = get();
         if (abortController) {
@@ -59,6 +72,8 @@ export const createSynthesisSlice: StateCreator<SynthesisSlice> = (set, get) => 
         set({
             status: 'idle',
             abortController: null,
+            streamingText: null,
+            streamingBytes: 0,
         });
     },
 

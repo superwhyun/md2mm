@@ -13,6 +13,7 @@ export function SynthesisConfig() {
         settings,
         status,
         error,
+        streamingText,
         updateSettings,
         startSynthesis,
         cancelSynthesis,
@@ -56,6 +57,13 @@ export function SynthesisConfig() {
         if (!hasProviders) return 'LLM을 먼저 등록하세요';
         return '';
     };
+
+    // 스트리밍 텍스트 미리보기 (최대 200자)
+    const streamingPreview = streamingText
+        ? streamingText.length > 200
+            ? streamingText.slice(0, 200) + '...'
+            : streamingText
+        : null;
 
     return (
         <>
@@ -138,6 +146,24 @@ export function SynthesisConfig() {
                     />
                 )}
 
+                {/* Streaming Progress */}
+                {isLoading && streamingPreview && (
+                    <div className="p-3 bg-blue-50/50 border border-blue-200/50 rounded-lg">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Spinner size={14} className="animate-spin text-blue-500" />
+                            <span className="text-xs text-blue-700 font-medium">
+                                응답 수신 중... ({streamingText?.length.toLocaleString() ?? 0}자)
+                            </span>
+                        </div>
+                        <div className="relative overflow-hidden">
+                            <p className="text-xs text-blue-600 leading-relaxed opacity-80">
+                                {streamingPreview}
+                            </p>
+                            <div className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-blue-50/50 to-transparent" />
+                        </div>
+                    </div>
+                )}
+
                 {/* Synthesize Button */}
                 <div className="pt-2 space-y-2">
                     <button
@@ -157,7 +183,7 @@ export function SynthesisConfig() {
                         {isLoading ? (
                             <>
                                 <Spinner size={18} className="animate-spin" />
-                                취합 중...
+                                취합 중... ({streamingText?.length.toLocaleString() ?? 0}자)
                             </>
                         ) : (
                             <>

@@ -20,7 +20,7 @@ function apiProxyMiddleware() {
                 req.on('end', async () => {
                     try {
                         const parsed = JSON.parse(body)
-                        const { provider, baseUrl, apiKey, model, messages, max_tokens } = parsed
+                        const { provider, baseUrl, apiKey, model, messages, max_tokens, stream: isStream } = parsed
 
                         if (!provider || !apiKey || !model || !messages) {
                             res.writeHead(400, { 'Content-Type': 'application/json' })
@@ -35,11 +35,11 @@ function apiProxyMiddleware() {
                         if (provider === 'anthropic') {
                             targetUrl = 'https://api.anthropic.com/v1/messages'
                             headers = { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' }
-                            reqBody = { model, messages, max_tokens: max_tokens ?? 4096 }
+                            reqBody = { model, messages, max_tokens: max_tokens ?? 4096, ...(isStream && { stream: true }) }
                         } else if (provider === 'openai') {
                             targetUrl = 'https://api.openai.com/v1/chat/completions'
                             headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }
-                            reqBody = { model, messages, max_tokens }
+                            reqBody = { model, messages, max_tokens, ...(isStream && { stream: true, stream_options: { include_usage: true } }) }
                         } else if (provider === 'compatible') {
                             if (!baseUrl) {
                                 res.writeHead(400, { 'Content-Type': 'application/json' })
@@ -48,7 +48,7 @@ function apiProxyMiddleware() {
                             }
                             targetUrl = `${baseUrl.replace(/\/$/, '')}/chat/completions`
                             headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }
-                            reqBody = { model, messages, max_tokens }
+                            reqBody = { model, messages, max_tokens, ...(isStream && { stream: true }) }
                         } else {
                             res.writeHead(400, { 'Content-Type': 'application/json' })
                             res.end(JSON.stringify({ error: 'Invalid provider', code: 'server' }))
@@ -56,16 +56,50 @@ function apiProxyMiddleware() {
                         }
 
                         try {
-                            const controller = new AbortController()
-                            const timeoutId = setTimeout(() => controller.abort(), 60000)
                             const response = await fetch(targetUrl, {
                                 method: 'POST',
                                 headers,
                                 body: JSON.stringify(reqBody),
-                                signal: controller.signal,
                             })
-                            clearTimeout(timeoutId)
 
+                            // 스트리밍 응답 처리
+                            if (isStream && response.ok) {
+                                res.writeHead(200, {
+                                    'Content-Type': 'text/event-stream',
+                                    'Cache-Control': 'no-cache',
+                                    'Connection': 'keep-alive',
+                                    'X-Content-Type-Options': 'nosniff',
+                                })
+
+                                const reader = response.body?.getReader()
+                                if (!reader) {
+                                    res.end()
+                                    return
+                                }
+
+                                const decoder = new TextDecoder()
+                                try {
+                                    while (true) {
+                                        const { done, value } = await reader.read()
+                                        if (done) break
+                                        const chunk = decoder.decode(value, { stream: true })
+                                        // SSE 형식으로 클라이언트에 전달
+                                        const lines = chunk.split('\n')
+                                        for (const line of lines) {
+                                            if (line.trim()) {
+                                                res.write(`data: ${line.startsWith('data: ') ? line.slice(6) : line}\n\n`)
+                                            }
+                                        }
+                                    }
+                                } catch {
+                                    res.write('data: [ERROR]\n\n')
+                                }
+                                res.write('data: [DONE]\n\n')
+                                res.end()
+                                return
+                            }
+
+                            // 일반 응답 처리
                             if (response.status === 401 || response.status === 403) {
                                 res.writeHead(200, { 'Content-Type': 'application/json' })
                                 res.end(JSON.stringify({ error: 'Authentication failed', code: 'auth' }))
@@ -92,13 +126,8 @@ function apiProxyMiddleware() {
                             res.writeHead(200, { 'Content-Type': 'application/json' })
                             res.end(JSON.stringify({ content }))
                         } catch (err) {
-                            if (err instanceof Error && err.name === 'AbortError') {
-                                res.writeHead(200, { 'Content-Type': 'application/json' })
-                                res.end(JSON.stringify({ error: 'Request timeout', code: 'timeout' }))
-                            } else {
-                                res.writeHead(200, { 'Content-Type': 'application/json' })
-                                res.end(JSON.stringify({ error: 'Network error', code: 'network' }))
-                            }
+                            res.writeHead(200, { 'Content-Type': 'application/json' })
+                            res.end(JSON.stringify({ error: 'Network error', code: 'network' }))
                         }
                     } catch {
                         res.writeHead(400, { 'Content-Type': 'application/json' })

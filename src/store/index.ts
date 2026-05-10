@@ -33,6 +33,7 @@ export const useStore = create<Store>((set, get, api) => ({
             setParseError,
             setError,
             setAbortController,
+            setStreamingText,
             cancelSynthesis,
             reset: resetSynthesis,
         } = state;
@@ -62,6 +63,8 @@ export const useStore = create<Store>((set, get, api) => ({
         setStatus('loading');
         setError(null);
         setParseError(null);
+        setStreamingText('');
+        let accumulatedText = '';
 
         try {
             const selectedProvider = providers.find(
@@ -79,21 +82,26 @@ export const useStore = create<Store>((set, get, api) => ({
                 settings.synthesisDepth
             );
 
-            // LLM 호출
-            const response = await callLLM({
+            // LLM 호출 (스트리밍 모드)
+            await callLLM({
                 provider: selectedProvider,
                 messages: [
                     { role: 'system', content: system },
                     { role: 'user', content: user },
                 ],
                 signal: controller.signal,
+                onChunk: (chunk: string) => {
+                    accumulatedText += chunk;
+                    // 100ms마다 UI 업데이트 (너무 자주 업데이트하지 않도록)
+                    get().setStreamingText(accumulatedText);
+                },
             });
 
-            setRawResponse(response);
+            setRawResponse(accumulatedText);
 
             // JSON 파싱 시도
             try {
-                const mindMapData = parseMindMapResponse(response);
+                const mindMapData = parseMindMapResponse(accumulatedText);
                 setParsedResult(mindMapData);
                 setStatus('success');
                 // 마인드맵 데이터 설정
@@ -112,6 +120,7 @@ export const useStore = create<Store>((set, get, api) => ({
                 // 사용자 취소
                 setStatus('idle');
                 setError(null);
+                setStreamingText(null);
             } else if (error && typeof error === 'object' && 'code' in error) {
                 // LLMError
                 const llmError = error as LLMError;
@@ -121,6 +130,7 @@ export const useStore = create<Store>((set, get, api) => ({
                     retryAfter: llmError.retryAfter,
                 });
                 setStatus('error');
+                setStreamingText(null);
             } else {
                 // 기타 에러
                 setError({
@@ -128,6 +138,7 @@ export const useStore = create<Store>((set, get, api) => ({
                     code: 'server',
                 });
                 setStatus('error');
+                setStreamingText(null);
             }
         } finally {
             setAbortController(null);
