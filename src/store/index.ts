@@ -93,8 +93,20 @@ export const useStore = create<Store>((set, get, api) => ({
                 signal: controller.signal,
                 onChunk: (chunk: string) => {
                     accumulatedText += chunk;
-                    // 100ms마다 UI 업데이트 (너무 자주 업데이트하지 않도록)
                     get().setStreamingText(accumulatedText);
+                    
+                    // 매 청크마다 실시간 파싱 시도
+                    try {
+                        // 최소한의 JSON 구조가 갖춰졌을 때만 시도 (성능 최적화)
+                        if (accumulatedText.includes('root') && accumulatedText.includes('topic')) {
+                            const parsed = parseMindMapResponse(accumulatedText);
+                            if (parsed) {
+                                get().setMindMap(parsed);
+                            }
+                        }
+                    } catch {
+                        // 중간에는 파싱 실패가 당연함 (무시)
+                    }
                 },
             });
 

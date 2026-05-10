@@ -64,11 +64,12 @@ export async function callLLM(options: CallOptions): Promise<string> {
         }
 
         // 스트리밍 모드
-        if (onChunk && requestBody.stream) {
+        const contentType = response.headers.get('Content-Type');
+        if (onChunk && requestBody.stream && contentType?.includes('text/event-stream')) {
             return await handleStreamingResponse(response, onChunk);
         }
 
-        // 일반 모드
+        // 일반 모드 또는 에러 응답
         const data = (await response.json()) as ProxyResponse;
 
         if ('error' in data) {

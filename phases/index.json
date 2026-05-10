@@ -46,8 +46,8 @@
     {
       "dir": "7-fixes-and-features",
       "name": "fixes-and-features",
-      "status": "pending",
-      "description": "마인드맵 버그 수정(노드/callout/아이콘), Markdown import/export 개선, Grok+reasoning 추가"
+      "status": "completed",
+      "description": "마인드맵 버그 수정(노드/callout/아이콘), Markdown import/export 개선, Grok+reasoning 추가, 스트리밍 렌더링 구현"
     }
   ]
 }

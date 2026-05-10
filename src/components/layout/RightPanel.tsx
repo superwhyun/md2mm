@@ -8,6 +8,7 @@ import { CalloutOverlay } from '../mindmap/CalloutOverlay.js';
 import { EmptyState } from '../ui/EmptyState.js';
 import { ParseErrorFallback } from '../synthesis/ParseErrorFallback.js';
 import { useUndoRedoShortcut } from '../../hooks/useUndoRedoShortcut.js';
+import { StreamingOverlay } from '../mindmap/StreamingOverlay.js';
 
 export function RightPanel() {
     const {
@@ -73,19 +74,23 @@ export function RightPanel() {
                     onToggleCallout={() => setCalloutVisible(!calloutVisible)}
                 />
                 <MindMapSearch mindRef={mindRef} />
+                <StreamingOverlay />
             </div>
         );
     }
 
     // 기본 empty state
     return (
-        <EmptyState
-            variant="mindmap"
-            title="마인드맵이 여기에 표시됩니다"
-            description={[
-                '왼쪽에 내용을 입력하고',
-                'Synthesize를 눌러주세요',
-            ]}
-        />
+        <div className="relative w-full h-full">
+            <EmptyState
+                variant="mindmap"
+                title="마인드맵이 여기에 표시됩니다"
+                description={[
+                    '왼쪽에 내용을 입력하고',
+                    'Synthesize를 눌러주세요',
+                ]}
+            />
+            <StreamingOverlay />
+        </div>
     );
 }
