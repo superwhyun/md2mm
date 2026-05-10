@@ -2,24 +2,30 @@ import type { MindMapData, MindMapNode } from '../../types/index.js';
 
 /**
  * 마인드맵 데이터를 Markdown 형식으로 변환
- * root → # 제목
- * depth 1 → ## 항목
- * depth 2 → ### 세부
- * depth 3+ → #### 더 깊은 항목
- * callout → 해당 heading 바로 아래 > 📝 {text}
+ * root → ## 제목
+ * depth 1 이상 → - 항목
+ * 들여쓰기: depth당 2칸 공백 (depth 1은 0칸, depth 2는 2칸...)
+ * callout → 해당 노드 바로 아래 > 📝 {text}
  */
 export function mindMapToMarkdown(data: MindMapData): string {
     const lines: string[] = [];
 
     function traverse(node: MindMapNode, depth: number) {
-        const heading = '#'.repeat(Math.min(depth + 1, 4));
-        lines.push(`${heading} ${node.topic}`);
+        if (depth === 0) {
+            lines.push(`## ${node.topic}`);
+            lines.push('');
+        } else {
+            const indent = '  '.repeat(depth - 1);
+            lines.push(`${indent}- ${node.topic}`);
+        }
 
-        // callout이 있으면 blockquote로 추가
         const callout = data.callouts[node.id];
         if (callout) {
-            lines.push(`> 📝 ${callout.text}`);
-            lines.push('');
+            const indent = depth === 0 ? '' : '  '.repeat(depth);
+            lines.push(`${indent}> 📝 ${callout.text}`);
+            if (depth === 0) {
+                lines.push('');
+            }
         }
 
         if (node.children && node.children.length > 0) {
@@ -30,5 +36,5 @@ export function mindMapToMarkdown(data: MindMapData): string {
     }
 
     traverse(data.nodeData, 0);
-    return lines.join('\n');
+    return lines.join('\n').trim();
 }

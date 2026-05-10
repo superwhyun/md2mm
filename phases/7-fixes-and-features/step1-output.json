@@ -1,0 +1,24 @@
+{
+  "summary": "마인드맵의 마크다운 내보내기 형식을 변경하고, 해당 마크다운 파일을 다시 마인드맵으로 불러오는 Import 기능을 구현했습니다.",
+  "completed_work": [
+    "toMarkdown.ts: 기존 Heading 중심 포맷에서 목록(-) 및 들여쓰기 중심 포맷으로 변경",
+    "fromMarkdown.ts: 마크다운 텍스트를 파싱하여 MindMapData(노드 및 메모)로 복원하는 파서 구현",
+    "ExportMenu.tsx: 'Markdown에서 불러오기' 버튼 추가 및 파일 업로드 연동",
+    "단위 테스트: toMarkdown 테스트 수정 및 fromMarkdown 신규 테스트(7개) 통과"
+  ],
+  "files_changed": [
+    "src/lib/export/toMarkdown.ts",
+    "src/lib/export/fromMarkdown.ts",
+    "src/lib/export/__tests__/fromMarkdown.test.ts",
+    "src/lib/export/__tests__/toMarkdown.test.ts",
+    "src/components/export/ExportMenu.tsx"
+  ],
+  "decisions": [
+    "마크다운 파싱 시 root 노드를 찾지 못할 경우 에러를 발생시키도록 설계하여 데이터 무결성 확보",
+    "파서 반환 타입을 MindMapData로 설정하여 메모(callout) 데이터까지 온전히 복구 가능하도록 구현"
+  ],
+  "verification": "npm run test 명령을 통해 88개 테스트 전체 통과 확인. npm run build 성공 확인.",
+  "next_actions": [
+    "Phase 7, Step 2: Grok (xAI) Provider 추가 및 설정 UI 연동"
+  ]
+}

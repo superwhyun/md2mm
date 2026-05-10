@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Upload, FileText, Code } from '@phosphor-icons/react';
 import { useStore } from '../../store/index.js';
 import { mindMapToMarkdown } from '../../lib/export/toMarkdown.js';
+import { markdownToMindMap } from '../../lib/export/fromMarkdown.js';
 import { exportSession, importSession } from '../../lib/export/session.js';
 import { downloadText } from '../../lib/export/download.js';
 import { toast } from '../../lib/toast.js';
@@ -20,6 +21,7 @@ function getShortcutModifier(): string {
 export function ExportMenu({ isOpen, onClose }: ExportMenuProps) {
     const { data, inputs, setMindMap } = useStore();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const mdInputRef = useRef<HTMLInputElement>(null);
     const mod = getShortcutModifier();
 
     const formatDate = () => {
@@ -53,6 +55,42 @@ export function ExportMenu({ isOpen, onClose }: ExportMenuProps) {
         fileInputRef.current?.click();
     };
 
+    const handleImportMdClick = () => {
+        mdInputRef.current?.click();
+    };
+
+    const handleMdFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (data) {
+            const confirmed = window.confirm(
+                '현재 작업이 대체됩니다. 계속하시겠습니까?'
+            );
+            if (!confirmed) {
+                e.target.value = '';
+                return;
+            }
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            try {
+                const content = event.target?.result as string;
+                const mindmapData = markdownToMindMap(content);
+
+                setMindMap(mindmapData);
+
+                toast.success('마인드맵을 불러왔습니다.');
+                onClose();
+            } catch (err: any) {
+                toast.error(err.message || '올바른 마인드맵 Markdown 형식이 아닙니다.');
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    };
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -77,7 +115,7 @@ export function ExportMenu({ isOpen, onClose }: ExportMenuProps) {
                 // 마인드맵 복원 (타입 캐스팅)
                 setMindMap(session.mindmap as MindMapData);
 
-                toast.success('불러오기가 완료되었습니다.');
+                toast.success('세션을 불러왔습니다.');
                 onClose();
             } catch {
                 toast.error('올바른 세션 파일이 아닙니다.');
@@ -123,6 +161,13 @@ export function ExportMenu({ isOpen, onClose }: ExportMenuProps) {
                 <div className="my-1 border-t border-zinc-200/50" />
 
                 <button
+                    onClick={handleImportMdClick}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-700 hover:bg-zinc-50 transition-colors"
+                >
+                    <Upload size={18} className="text-zinc-500" />
+                    Markdown에서 불러오기
+                </button>
+                <button
                     onClick={handleImportClick}
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-700 hover:bg-zinc-50 transition-colors"
                 >
@@ -137,6 +182,13 @@ export function ExportMenu({ isOpen, onClose }: ExportMenuProps) {
                 type="file"
                 accept=".json"
                 onChange={handleFileChange}
+                className="hidden"
+            />
+            <input
+                ref={mdInputRef}
+                type="file"
+                accept=".md"
+                onChange={handleMdFileChange}
                 className="hidden"
             />
         </>

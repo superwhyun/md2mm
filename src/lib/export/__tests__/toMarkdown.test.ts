@@ -14,32 +14,32 @@ function makeNode(id: string, topic: string, children?: MindMapNode[]): MindMapN
 }
 
 describe('mindMapToMarkdown', () => {
-    it('root 노드가 h1(#)으로 변환된다', () => {
+    it('root 노드가 h2(##)로 변환된다', () => {
         const data = makeData('중심 주제');
         const result = mindMapToMarkdown(data);
-        expect(result).toBe('# 중심 주제');
+        expect(result).toBe('## 중심 주제');
     });
 
-    it('depth 1 노드가 h2(##)으로 변환된다', () => {
+    it('depth 1 노드가 bullet(-)으로 변환된다', () => {
         const data = makeData('중심', [
             makeNode('n1', '하위'),
         ]);
         const result = mindMapToMarkdown(data);
-        expect(result).toContain('# 중심');
-        expect(result).toContain('## 하위');
+        expect(result).toContain('## 중심');
+        expect(result).toContain('- 하위');
     });
 
-    it('depth 2 노드가 h3(###)으로 변환된다', () => {
+    it('depth 2 노드가 2칸 들여쓰기된 bullet으로 변환된다', () => {
         const data = makeData('root', [
             makeNode('n1', 'child', [
                 makeNode('n2', 'grandchild'),
             ]),
         ]);
         const result = mindMapToMarkdown(data);
-        expect(result).toContain('### grandchild');
+        expect(result).toContain('  - grandchild');
     });
 
-    it('depth 3 이상 노드가 h4(####)으로 변환된다', () => {
+    it('depth 3 노드는 4칸 들여쓰기된 bullet으로 변환된다', () => {
         const data = makeData('root', [
             makeNode('n1', 'c1', [
                 makeNode('n2', 'c2', [
@@ -48,15 +48,19 @@ describe('mindMapToMarkdown', () => {
             ]),
         ]);
         const result = mindMapToMarkdown(data);
-        expect(result).toContain('#### c3');
+        expect(result).toContain('    - c3');
     });
 
-    it('callout이 있는 노드는 heading 바로 아래 > 📝 텍스트로 출력된다', () => {
-        const data = makeData('주제', undefined, {
+    it('callout이 있는 노드는 해당 노드 들여쓰기에 맞게 > 📝 텍스트로 출력된다', () => {
+        const data = makeData('주제', [
+            makeNode('n1', '하위 주제 1')
+        ], {
             root: { nodeId: 'root', text: '이 노드는 중요합니다', updatedAt: 0 },
+            n1: { nodeId: 'n1', text: '하위에 대한 메모', updatedAt: 0 }
         });
         const result = mindMapToMarkdown(data);
         expect(result).toContain('> 📝 이 노드는 중요합니다');
+        expect(result).toContain('  > 📝 하위에 대한 메모');
     });
 
     it('callout이 없는 노드는 blockquote 없이 출력된다', () => {
@@ -68,10 +72,10 @@ describe('mindMapToMarkdown', () => {
     it('children이 없는 노드도 정상 출력된다', () => {
         const data = makeData('주제');
         const result = mindMapToMarkdown(data);
-        expect(result).toBe('# 주제');
+        expect(result).toBe('## 주제');
     });
 
-    it('여러 depth가 혼재해도 올바른 heading 레벨로 출력된다', () => {
+    it('여러 depth가 혼재해도 올바른 들여쓰기로 출력된다', () => {
         const data = makeData('root', [
             makeNode('n1', 'h2-1', [
                 makeNode('n2', 'h3-1'),
@@ -84,11 +88,11 @@ describe('mindMapToMarkdown', () => {
         ]);
         const result = mindMapToMarkdown(data);
         const lines = result.split('\n');
-        expect(lines[0]).toBe('# root');
-        expect(lines.some(l => l === '## h2-1')).toBe(true);
-        expect(lines.some(l => l === '### h3-1')).toBe(true);
-        expect(lines.some(l => l === '## h2-2')).toBe(true);
-        expect(lines.some(l => l === '#### h4-1')).toBe(true);
+        expect(lines[0]).toBe('## root');
+        expect(lines.some(l => l === '- h2-1')).toBe(true);
+        expect(lines.some(l => l === '  - h3-1')).toBe(true);
+        expect(lines.some(l => l === '- h2-2')).toBe(true);
+        expect(lines.some(l => l === '    - h4-1')).toBe(true);
     });
 
     it('특수문자가 포함된 topic도 그대로 출력된다', () => {
