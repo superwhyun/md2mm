@@ -89,3 +89,9 @@ body {
 .animate-shimmer {
     animation: shimmer 2s infinite;
 }
+
+/* mind-elixir overrides */
+.mind-elixir-toolbar,
+.mind-elixir-context-menu {
+    display: none !important;
+}

@@ -45,12 +45,14 @@ export function MindMapCanvas({ data, onEditCallout }: MindMapCanvasProps) {
             direction: MindElixir.RIGHT,
             draggable: true,
             editable: true,
-            contextMenu: false, // 우리가 직접 구현
+            contextMenu: false,
             toolBar: false,
             keypress: true,
         });
 
-        mind.init(toMindElixirFull(data));
+        const mindData = toMindElixirFull(data);
+        console.log('[MindMap] init with data:', mindData);
+        mind.init(mindData);
         mindRef.current = mind;
 
         // 노드 선택 이벤트 (편집 전 토픽 저장)
@@ -171,7 +173,7 @@ export function MindMapCanvas({ data, onEditCallout }: MindMapCanvasProps) {
             <div
                 ref={containerRef}
                 className="w-full h-full"
-                style={{ background: 'var(--color-bg)' }}
+                style={{ background: 'var(--color-bg)', minHeight: '400px', width: '100%' }}
                 onContextMenu={(e) => e.preventDefault()}
             />
 
