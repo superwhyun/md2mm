@@ -11,9 +11,9 @@ export function AppLayout({ leftPanel, rightPanel }: AppLayoutProps) {
             <Header />
 
             <div className="flex flex-1 overflow-hidden">
-                {/* Left Panel - always 340px on desktop, full width on mobile */}
+                {/* Left Panel - 340px on desktop, full width on mobile */}
                 <aside
-                    className="shrink-0 border-r overflow-y-auto w-full md:w-[var(--panel-width)]"
+                    className="shrink-0 border-r overflow-y-auto w-full md:w-[340px]"
                     style={{
                         backgroundColor: 'var(--color-surface)',
                         borderColor: 'var(--color-border)',
@@ -22,9 +22,9 @@ export function AppLayout({ leftPanel, rightPanel }: AppLayoutProps) {
                     {leftPanel}
                 </aside>
 
-                {/* Right Panel - visible on desktop */}
+                {/* Right Panel - hidden on mobile, flex-1 on desktop */}
                 <main
-                    className="flex-1 overflow-hidden hidden md:block"
+                    className="flex-1 overflow-hidden max-md:hidden"
                     style={{ backgroundColor: 'var(--color-bg)' }}
                 >
                     {rightPanel}
