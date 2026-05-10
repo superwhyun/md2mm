@@ -1,0 +1,10 @@
+{
+  "summary": "Added customPrompt type and default state, and modified prompt logic.",
+  "completed_work": "Updated types, providerSlice, index slice, and prompt.ts",
+  "files_changed": ["src/types/index.ts", "src/store/providerSlice.ts", "src/store/index.ts", "src/lib/llm/prompt.ts"],
+  "decisions": "Added customPrompt to AppSettings. Updated prompt to maintain sentences and map them to nodes.",
+  "verification": "npm run build passed",
+  "next_actions": "Complete step 1 by verifying UI changes",
+  "blockers": "None",
+  "resume_hint": "Proceed to step 1 output"
+}

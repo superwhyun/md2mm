@@ -1,0 +1,10 @@
+{
+  "summary": "Added RawDataModal and updated Header and SettingsModal",
+  "completed_work": "Created RawDataModal.tsx, modified Header.tsx and SettingsModal.tsx",
+  "files_changed": ["src/components/raw-data/RawDataModal.tsx", "src/components/layout/Header.tsx", "src/components/settings/SettingsModal.tsx"],
+  "decisions": "Added RawDataModal to view synthesized data. Added text area in SettingsModal for custom prompt.",
+  "verification": "npm run build passed",
+  "next_actions": "Complete phase",
+  "blockers": "None",
+  "resume_hint": "Phase completed"
+}

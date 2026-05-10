@@ -39,7 +39,9 @@
     },
     {
       "dir": "6-prompt-customization",
-      "status": "pending"
+      "name": "prompt-customization",
+      "status": "completed",
+      "description": "프롬프트 커스텀 설정 및 원본 데이터 확인 모달 추가"
     }
   ]
 }
