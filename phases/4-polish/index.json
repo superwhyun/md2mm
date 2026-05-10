@@ -5,17 +5,17 @@
     {
       "step": 0,
       "name": "callout",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 1,
       "name": "export",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 2,
       "name": "persist-shortcuts",
-      "status": "pending"
+      "status": "completed"
     }
   ]
 }

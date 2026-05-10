@@ -1,0 +1,31 @@
+{
+    "summary": "취합 설정 UI 및 Synthesize 버튼 구현 완료",
+    "completed_work": [
+        "src/components/input-panel/SynthesisConfig.tsx 생성 - 모델/언어/깊이 선택 UI",
+        "src/components/layout/LeftPanel.tsx 업데이트 - SynthesisConfig 조합",
+        "모델 드롭다운: Provider 목록 표시, 없을 때 안내 + 설정 열기",
+        "언어 드롭다운: 한국어/영어/자동 - store 연동",
+        "깊이 드롭다운: 얕게/보통/깊게 - store 연동",
+        "Synthesize 버튼: 비활성화 조건(입력 없음, Provider 없음), 툴팁"
+    ],
+    "files_changed": [
+        "src/components/input-panel/SynthesisConfig.tsx",
+        "src/components/layout/LeftPanel.tsx"
+    ],
+    "features": {
+        "model_selection": "Provider 목록에서 선택, 기본값 설정",
+        "language_selection": "ko/en/auto",
+        "depth_selection": "shallow/medium/deep",
+        "synthesize_button": "조건에 따른 비활성화, 안내 메시지"
+    },
+    "verification": {
+        "build": "npm run build 성공",
+        "typescript": "오류 없음"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "Phase 1 마감 - phases/index.json 업데이트",
+        "Phase 2 (synthesis) 진행 준비"
+    ],
+    "resume_hint": "Phase 1 완료. phases/index.json에서 Phase 1 상태를 completed로 업데이트하고 Phase 2 진행."
+}

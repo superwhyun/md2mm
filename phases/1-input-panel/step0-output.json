@@ -1,0 +1,41 @@
+{
+    "summary": "입력 리스트 UI 및 상태 관리 구현 완료",
+    "completed_work": [
+        "src/store/inputSlice.ts 생성 - Zustand 기반 inputs 상태 관리",
+        "src/store/index.ts 생성 - store 합성",
+        "src/components/input-panel/PasteArea.tsx 생성 - 붙여넣기 처리, 중복/길이 검증",
+        "src/components/input-panel/InputItem.tsx 생성 - 개별 입력 아이템 UI (접기/펼치기, 라벨 편집, 삭제)",
+        "src/components/input-panel/InputList.tsx 생성 - 입력 리스트 + 카운터 + 전체 삭제",
+        "src/components/layout/LeftPanel.tsx 생성 - PasteArea + InputList 조합",
+        "src/lib/toast.ts에 warning 메서드 추가",
+        "vite.config.ts에 @ alias 설정 추가",
+        "App.tsx 업데이트 - LeftPanel 연결"
+    ],
+    "files_changed": [
+        "src/store/inputSlice.ts",
+        "src/store/index.ts",
+        "src/components/input-panel/PasteArea.tsx",
+        "src/components/input-panel/InputItem.tsx",
+        "src/components/input-panel/InputList.tsx",
+        "src/components/layout/LeftPanel.tsx",
+        "src/lib/toast.ts",
+        "vite.config.ts",
+        "src/App.tsx",
+        "src/components/input-panel/.gitkeep (삭제)"
+    ],
+    "decisions": [
+        "localStorage 동기화는 zustand persist middleware 대신 수동 storageSet 사용 (제어 용이)",
+        "중복 감지는 Error throw 방식으로 처리",
+        "InputItem 라벨 편집은 Enter 저장, Escape 취소",
+        "textarea는 paste 이벤트로만 처리, 일반 타이핑은 막지 않음"
+    ],
+    "verification": {
+        "build": "npm run build 성공",
+        "typescript": "오류 없음"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "Step 1 (settings-modal) 진행: LLM Provider 설정 모달"
+    ],
+    "resume_hint": "Phase 1 Step 0 완료. step1.md를 읽고 Provider 설정 모달 구현 시작."
+}

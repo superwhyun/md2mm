@@ -1,0 +1,29 @@
+{
+    "summary": "미저장 경고 및 키보드 단축크 안내 구현 완료",
+    "completed_work": [
+        "src/hooks/useBeforeUnload.ts 생성 - beforeunload 미저장 경고",
+        "src/hooks/useExportShortcuts.ts 생성 - Cmd+S/Cmd+Shift+E 단축키",
+        "src/components/export/ExportMenu.tsx 업데이트 - 단축키 힌트 표시 (platform 감지)",
+        "src/App.tsx 업데이트 - AppInner 컴포넌트, 각 훅 연결"
+    ],
+    "files_changed": [
+        "src/hooks/useBeforeUnload.ts",
+        "src/hooks/useExportShortcuts.ts",
+        "src/components/export/ExportMenu.tsx",
+        "src/App.tsx"
+    ],
+    "features": {
+        "beforeunload": "isDirty=true일 때 브라우저 닫기 경고",
+        "export_shortcuts": "Cmd+S → JSON 저장, Cmd+Shift+E → Markdown 낵,내기",
+        "shortcut_hints": "Menu에 platform 감지 단축키 힌트 (⌘/Ctrl)"
+    },
+    "verification": {
+        "build": "npm run build 성공",
+        "typescript": "오류 없음"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "Phase 4 마감 및 전체 프로젝트 완료 보고"
+    ],
+    "resume_hint": "Phase 4 및 전체 프로젝트 완료. git tag 생성 및 완료 보고."
+}

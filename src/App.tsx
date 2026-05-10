@@ -1,43 +1,33 @@
 import { Toaster } from 'react-hot-toast';
-import { AppLayout } from './components/layout/AppLayout';
-import { ErrorBoundary } from './components/ui/ErrorBoundary';
-import { EmptyState } from './components/ui/EmptyState';
+import { AppLayout } from './components/layout/AppLayout.js';
+import { LeftPanel } from './components/layout/LeftPanel.js';
+import { RightPanel } from './components/layout/RightPanel.js';
+import { ErrorBoundary } from './components/ui/ErrorBoundary.js';
+import { useBeforeUnload } from './hooks/useBeforeUnload.js';
+import { useExportShortcuts } from './hooks/useExportShortcuts.js';
+import { useStore } from './store/index.js';
 
-function App() {
-    const handleSettingsClick = () => {
-        console.log('Settings clicked');
-    };
+function AppInner() {
+    const { isDirty } = useStore();
 
-    const handleExportClick = () => {
-        console.log('Export clicked');
-    };
+    // 미저장 경고 (beforeunload)
+    useBeforeUnload(isDirty);
+
+    // Export 단축키 (Cmd+S, Cmd+Shift+E)
+    useExportShortcuts();
 
     return (
+        <AppLayout
+            leftPanel={<LeftPanel />}
+            rightPanel={<RightPanel />}
+        />
+    );
+}
+
+function App() {
+    return (
         <ErrorBoundary>
-            <AppLayout
-                onSettingsClick={handleSettingsClick}
-                onExportClick={handleExportClick}
-                leftPanel={
-                    <EmptyState
-                        variant="input"
-                        title="LLM 결과를 붙여넣으세요"
-                        description={[
-                            '여러 모델의 답변을 취합해',
-                            '마인드맵으로 만들어드립니다',
-                        ]}
-                    />
-                }
-                rightPanel={
-                    <EmptyState
-                        variant="mindmap"
-                        title="마인드맵이 여기에 표시됩니다"
-                        description={[
-                            '왼쪽에 내용을 입력하고',
-                            'Synthesize를 눌러주세요',
-                        ]}
-                    />
-                }
-            />
+            <AppInner />
             <Toaster
                 position="top-right"
                 toastOptions={{

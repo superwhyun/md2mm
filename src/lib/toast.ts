@@ -18,6 +18,13 @@ export const toast = {
         hotToast(msg, { position: defaultPosition });
     },
 
+    warning: (msg: string): void => {
+        hotToast(msg, {
+            position: defaultPosition,
+            icon: '⚠️',
+        });
+    },
+
     loading: (msg: string): string => {
         return hotToast.loading(msg, { position: defaultPosition });
     },

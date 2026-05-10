@@ -1,0 +1,32 @@
+{
+    "summary": "Callout 말풍선 기능 구현 완료",
+    "completed_work": [
+        "src/hooks/useNodePosition.ts 생성 - 노드 위치 추적 훅",
+        "src/components/mindmap/CalloutBubble.tsx 생성 - 말풍선 UI (view/edit 모드)",
+        "src/components/mindmap/CalloutOverlay.tsx 생성 - 캔버스 오버레이",
+        "src/components/layout/RightPanel.tsx 업데이트 - CalloutOverlay 통합",
+        "src/components/mindmap/MindMapCanvas.tsx 업데이트 - onEditCallout prop",
+        "src/components/mindmap/MindMapControls.tsx 업데이트 - callout 표시/숨김 토글"
+    ],
+    "files_changed": [
+        "src/hooks/useNodePosition.ts",
+        "src/components/mindmap/CalloutBubble.tsx",
+        "src/components/mindmap/CalloutOverlay.tsx",
+        "src/components/layout/RightPanel.tsx",
+        "src/components/mindmap/MindMapCanvas.tsx",
+        "src/components/mindmap/MindMapControls.tsx"
+    ],
+    "features": {
+        "callout_bubble": "노드 우상단에 말풍선 표시",
+        "edit_mode": "textarea 편집 (Enter 저장, ESC 취소)",
+        "position_tracking": "ResizeObserver + mind-elixir 이벤트로 위치 추적",
+        "visibility_toggle": "전체 callout 표시/숨김"
+    },
+    "known_issues": [
+        "메모 아이콘(💬) 표시는 mind-elixir DOM 조작이 필요하여 일부 미구현"
+    ],
+    "next_actions": [
+        "Step 1 (export) 진행: Markdown/JSON 낵,내기"
+    ],
+    "resume_hint": "Phase 4 Step 0 완료. step1.md를 읽고 export 기능 구현 시작."
+}

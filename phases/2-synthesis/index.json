@@ -5,17 +5,17 @@
     {
       "step": 0,
       "name": "llm-client",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 1,
       "name": "synthesize-flow",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 2,
       "name": "response-guard",
-      "status": "pending"
+      "status": "completed"
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+    "summary": "취합 플로우 및 LLM 호출 연동 완료",
+    "completed_work": [
+        "src/store/synthesisSlice.ts 생성 - 합성 상태 관리",
+        "src/store/index.ts 업데이트 - startSynthesis 액션 구현",
+        "src/hooks/useRateLimitCountdown.ts 생성 - rate limit 카운트다운",
+        "src/components/ui/ErrorBanner.tsx 생성 - 에러 표시 컴포넌트",
+        "src/components/input-panel/SynthesisConfig.tsx 업데이트 - 버튼 연결, 로딩 상태, 에러 표시"
+    ],
+    "files_changed": [
+        "src/store/synthesisSlice.ts",
+        "src/store/index.ts",
+        "src/hooks/useRateLimitCountdown.ts",
+        "src/components/ui/ErrorBanner.tsx",
+        "src/components/input-panel/SynthesisConfig.tsx",
+        "src/hooks/.gitkeep (삭제됨)"
+    ],
+    "features": {
+        "startSynthesis": "LLM 호출 시작, 프롬프트 빌드",
+        "cancelSynthesis": "AbortController로 취소",
+        "loading_state": "스피너 + 취소 버튼",
+        "error_handling": "auth/rate_limit/timeout/network/server",
+        "rate_limit_countdown": "자동 재시도 카운트다운",
+        "retry": "에러 배너에서 재시도"
+    },
+    "verification": {
+        "build": "npm run build 성공",
+        "typescript": "오류 없음"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "Step 2 (response-guard) 진행: JSON 파싱, 검증, fallback"
+    ],
+    "resume_hint": "Phase 2 Step 1 완료. step2.md를 읽고 JSON 응답 처리 구현 시작."
+}

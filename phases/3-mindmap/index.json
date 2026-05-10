@@ -5,22 +5,22 @@
     {
       "step": 0,
       "name": "mindmap-render",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 1,
       "name": "mindmap-search",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 2,
       "name": "node-interactions",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 3,
       "name": "undo-redo",
-      "status": "pending"
+      "status": "completed"
     }
   ]
 }

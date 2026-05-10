@@ -1,0 +1,32 @@
+{
+    "summary": "Undo/Redo 기능 구현 완료",
+    "completed_work": [
+        "src/store/mindmapSlice.ts 업데이트 - undoStack, redoStack, undo(), redo() 추가",
+        "src/hooks/useUndoRedoShortcut.ts 생성 - Cmd+Z / Cmd+Shift+Z 단축키",
+        "src/components/mindmap/MindMapControls.tsx 업데이트 - Undo/Redo 버튼 추가",
+        "src/components/layout/RightPanel.tsx 업데이트 - 훅 및 컨트롤 연결"
+    ],
+    "files_changed": [
+        "src/store/mindmapSlice.ts",
+        "src/hooks/useUndoRedoShortcut.ts",
+        "src/components/mindmap/MindMapControls.tsx",
+        "src/components/layout/RightPanel.tsx"
+    ],
+    "features": {
+        "undo_stack": "최대 50개 스냅샷 저장",
+        "redo_stack": "Undo 후 Redo 가능",
+        "keyboard_shortcuts": "Cmd+Z (Undo), Cmd+Shift+Z / Cmd+Y (Redo)",
+        "input_focus_check": "입력 필드 포커스 시 단축키 비활성화",
+        "control_buttons": "MindMapControls에 Undo/Redo 버튼"
+    },
+    "verification": {
+        "build": "npm run build 성공",
+        "typescript": "오류 없음"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "Phase 3 마감",
+        "Phase 4 (polish) 진행: Callout, Markdown/JSON 낵,내기, 세션 복원"
+    ],
+    "resume_hint": "Phase 3 완료. phases/index.json 업데이트 및 Phase 4 진행."
+}

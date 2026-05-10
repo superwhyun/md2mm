@@ -1,24 +1,20 @@
-import { Header } from './Header';
+import { Header } from './Header.js';
 
 interface AppLayoutProps {
     leftPanel: React.ReactNode;
     rightPanel: React.ReactNode;
-    onSettingsClick?: () => void;
-    onExportClick?: () => void;
 }
 
 export function AppLayout({
     leftPanel,
     rightPanel,
-    onSettingsClick,
-    onExportClick,
 }: AppLayoutProps) {
     return (
         <div
             className="flex flex-col"
             style={{ width: '100%', minHeight: '100dvh' }}
         >
-            <Header onSettingsClick={onSettingsClick} onExportClick={onExportClick} />
+            <Header />
 
             <div className="flex flex-1 overflow-hidden">
                 {/* Left Panel - Desktop */}
@@ -33,7 +29,7 @@ export function AppLayout({
                     {leftPanel}
                 </aside>
 
-                {/* Left Panel - Mobile (shown when no mindmap) */}
+                {/* Left Panel - Mobile */}
                 <aside
                     className="shrink-0 border-r overflow-y-auto md:hidden w-full"
                     style={{
