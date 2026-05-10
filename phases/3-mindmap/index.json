@@ -1,0 +1,26 @@
+{
+  "project": "llm-mindmap",
+  "phase": "mindmap",
+  "steps": [
+    {
+      "step": 0,
+      "name": "mindmap-render",
+      "status": "pending"
+    },
+    {
+      "step": 1,
+      "name": "mindmap-search",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "node-interactions",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "undo-redo",
+      "status": "pending"
+    }
+  ]
+}

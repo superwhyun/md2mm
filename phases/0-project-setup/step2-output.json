@@ -1,0 +1,40 @@
+{
+    "summary": "인프라 기반 구축 완료 - Toast, ErrorBoundary, Storage, API Proxy",
+    "completed_work": [
+        "api/llm-proxy.ts 생성 - Vercel serverless function, Anthropic/OpenAI/Compatible API 프록시",
+        "src/lib/toast.ts 생성 - react-hot-toast 래퍼",
+        "src/lib/storage.ts 생성 - localStorage 유틸 + STORAGE_KEYS 상수",
+        "src/components/ui/ErrorBoundary.tsx 생성 - React 클래스 컴포넌트 기반 에러 경계",
+        "src/App.tsx 업데이트 - ErrorBoundary로 전체 감싸기, Toaster 추가",
+        "@vercel/node 개발 의존성 추가"
+    ],
+    "files_changed": [
+        "api/llm-proxy.ts",
+        "api/.gitkeep (삭제됨)",
+        "src/lib/toast.ts",
+        "src/lib/storage.ts",
+        "src/lib/llm/.gitkeep (삭제됨)",
+        "src/components/ui/ErrorBoundary.tsx",
+        "src/App.tsx",
+        "package.json",
+        "package-lock.json"
+    ],
+    "decisions": [
+        "API Key는 요청 body에서 받아 Authorization 헤더에 주입 - 서버에 저장하지 않음",
+        "에러 코드 체계: auth, rate_limit, timeout, server",
+        "storage 유틸은 JSON.parse 실패 시 기본값 반환 - 앱 크래시 방지",
+        "ErrorBoundary는 기본 fallback UI 제공 + 커스텀 fallback props 지원"
+    ],
+    "verification": {
+        "build": "npm run build 성공 (오류 없음)",
+        "proxy": "미검증 - npx vercel dev로 로컬 테스트 필요",
+        "storage": "코드 리뷰 완료 - storageGet으로 래핑됨",
+        "toast": "코드 리뷰 완료 - 래퍼 함수로 래핑됨",
+        "error_boundary": "코드 리뷰 완료 - App.tsx에서 전체 감쌈"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "Step 3 (design-spec) 진행: 설계 명세 확정"
+    ],
+    "resume_hint": "Step 2 완료. projects/llm-mindmap/phases/0-project-setup/index.json의 step 3가 pending 상태. step3.md를 읽고 설계 명세 확정."
+}

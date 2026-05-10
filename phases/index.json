@@ -1,0 +1,35 @@
+{
+  "project": "llm-mindmap",
+  "phases": [
+    {
+      "dir": "0-project-setup",
+      "name": "project-setup",
+      "status": "completed",
+      "description": "Vite+React+TS 스캐폴드, 레이아웃 셸, 인프라 기반(Vercel proxy/Toast/ErrorBoundary), 설계 명세 확정"
+    },
+    {
+      "dir": "1-input-panel",
+      "name": "input-panel",
+      "status": "pending",
+      "description": "붙여넣기 입력 리스트, LLM 설정 모달, 취합 옵션 UI"
+    },
+    {
+      "dir": "2-synthesis",
+      "name": "synthesis",
+      "status": "pending",
+      "description": "LLM 클라이언트 어댑터, 취합 플로우, JSON 응답 검증 및 fallback"
+    },
+    {
+      "dir": "3-mindmap",
+      "name": "mindmap",
+      "status": "pending",
+      "description": "mind-elixir 렌더링, 노드 인터랙션(드래그/편집/컨텍스트 메뉴/Undo-Redo)"
+    },
+    {
+      "dir": "4-polish",
+      "name": "polish",
+      "status": "pending",
+      "description": "노드별 callout 말풍선, Markdown/JSON 내보내기 및 세션 복원"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+    "summary": "레이아웃 셸 구현 완료",
+    "completed_work": [
+        "src/index.css에 CSS 변수(색상 토큰) 추가 - oklch 색상 사용",
+        "src/components/layout/Header.tsx 생성 - 타이틀, Settings/Export 버튼",
+        "src/components/layout/AppLayout.tsx 생성 - Header + 좌우 패널 레이아웃",
+        "src/components/ui/EmptyState.tsx 생성 - 재사용 가능한 empty state UI",
+        "src/App.tsx 업데이트 - AppLayout 사용, 좌우 패널에 EmptyState 배치",
+        "반응형 지원: 모바일에서 좌측 패널 전체폭, 우측 패널 숨김"
+    ],
+    "files_changed": [
+        "src/index.css",
+        "src/components/layout/Header.tsx",
+        "src/components/layout/AppLayout.tsx",
+        "src/components/ui/EmptyState.tsx",
+        "src/App.tsx",
+        "src/components/layout/.gitkeep (삭제됨)"
+    ],
+    "decisions": [
+        "CSS 변수로 색상/사이즈 토큰 관리 - 일관성과 테마 변경 용이",
+        "lucide-react 아이콘 사용 - Settings, Download 아이콘",
+        "반응형: md 브레이크포인트(768px) 기준으로 레이아웃 전환"
+    ],
+    "verification": {
+        "build": "npm run build 성공 (오류 없음)",
+        "dev_server": "미검증 - step2에서 확인"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "Step 2 (infra-foundation) 진행: Toast, ErrorBoundary, API 기반"
+    ],
+    "resume_hint": "Step 1 완료. projects/llm-mindmap/phases/0-project-setup/index.json의 step 2가 pending 상태. step2.md를 읽고 인프라 기반 구현 시작."
+}
