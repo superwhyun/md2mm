@@ -1,4 +1,4 @@
-export type LLMProviderType = 'anthropic' | 'openai' | 'compatible';
+export type LLMProviderType = 'anthropic' | 'openai' | 'compatible' | 'grok';
 
 export type LLMProvider = {
     id: string;
@@ -7,6 +7,7 @@ export type LLMProvider = {
     apiKey: string;
     model: string;
     baseUrl?: string;
+    reasoningEffort?: 'low' | 'high';
 };
 
 export type LLMInput = {

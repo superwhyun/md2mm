@@ -22,6 +22,7 @@ export function ProviderForm({ initialData, onSave, onCancel }: ProviderFormProp
         apiKey: initialData?.apiKey ?? '',
         model: initialData?.model ?? '',
         baseUrl: initialData?.baseUrl ?? '',
+        reasoningEffort: initialData?.reasoningEffort as 'low' | 'high' | undefined,
     });
     const [showApiKey, setShowApiKey] = useState(false);
     const [errors, setErrors] = useState<FormErrors>({});
@@ -94,6 +95,7 @@ export function ProviderForm({ initialData, onSave, onCancel }: ProviderFormProp
                 >
                     <option value="anthropic">Anthropic (Claude)</option>
                     <option value="openai">OpenAI (GPT)</option>
+                    <option value="grok">Grok (xAI)</option>
                     <option value="compatible">Compatible (Custom)</option>
                 </select>
             </div>
@@ -138,7 +140,9 @@ export function ProviderForm({ initialData, onSave, onCancel }: ProviderFormProp
                             ? 'claude-3-opus-20240229'
                             : formData.type === 'openai'
                                 ? 'gpt-4o'
-                                : 'model-name'
+                                : formData.type === 'grok'
+                                    ? 'grok-3-mini'
+                                    : 'model-name'
                     }
                     className="w-full px-3 py-2 bg-white border border-zinc-200/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
@@ -164,6 +168,52 @@ export function ProviderForm({ initialData, onSave, onCancel }: ProviderFormProp
                     />
                     {errors.baseUrl && (
                         <p className="mt-1 text-xs text-red-500">{errors.baseUrl}</p>
+                    )}
+                </div>
+            )}
+
+            {/* Reasoning Effort (Grok, Anthropic, Compatible) */}
+            {(formData.type === 'grok' || formData.type === 'anthropic' || formData.type === 'compatible') && (
+                <div>
+                    <label className="block text-sm font-medium text-zinc-700 mb-2">
+                        Reasoning (추론)
+                    </label>
+                    <div className="flex gap-4">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="radio"
+                                name="reasoningEffort"
+                                checked={!formData.reasoningEffort}
+                                onChange={() => setFormData({ ...formData, reasoningEffort: undefined })}
+                                className="w-4 h-4 text-blue-600 border-zinc-300 focus:ring-blue-500"
+                            />
+                            <span className="text-sm text-zinc-600">사용 안 함</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="radio"
+                                name="reasoningEffort"
+                                checked={formData.reasoningEffort === 'low'}
+                                onChange={() => setFormData({ ...formData, reasoningEffort: 'low' })}
+                                className="w-4 h-4 text-blue-600 border-zinc-300 focus:ring-blue-500"
+                            />
+                            <span className="text-sm text-zinc-600">Low</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="radio"
+                                name="reasoningEffort"
+                                checked={formData.reasoningEffort === 'high'}
+                                onChange={() => setFormData({ ...formData, reasoningEffort: 'high' })}
+                                className="w-4 h-4 text-blue-600 border-zinc-300 focus:ring-blue-500"
+                            />
+                            <span className="text-sm text-zinc-600">High</span>
+                        </label>
+                    </div>
+                    {formData.type === 'anthropic' && (
+                        <p className="mt-1 text-[10px] text-zinc-400">
+                            * Anthropic의 경우 현재 UI 설정만 지원하며, 추후 Extended Thinking으로 연동 예정입니다.
+                        </p>
                     )}
                 </div>
             )}

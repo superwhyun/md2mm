@@ -9,6 +9,7 @@ interface ProxyRequest {
     messages: { role: 'user' | 'assistant' | 'system'; content: string }[];
     max_tokens?: number;
     stream?: boolean;
+    reasoningEffort?: 'low' | 'high';
 }
 
 interface ProxySuccessResponse {
@@ -47,6 +48,7 @@ export async function callLLM(options: CallOptions): Promise<string> {
         ...(provider.type === 'compatible' && provider.baseUrl && { baseUrl: provider.baseUrl }),
         ...(maxTokens && { max_tokens: maxTokens }),
         ...(onChunk ? { stream: true } : {}),
+        ...(provider.reasoningEffort && { reasoningEffort: provider.reasoningEffort }),
     };
 
     try {

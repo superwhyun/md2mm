@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-type Provider = 'anthropic' | 'openai' | 'compatible';
+type Provider = 'anthropic' | 'openai' | 'compatible' | 'grok';
 
 interface RequestBody {
     provider: Provider;
@@ -9,6 +9,7 @@ interface RequestBody {
     model: string;
     messages: { role: 'user' | 'assistant' | 'system'; content: string }[];
     max_tokens?: number;
+    reasoningEffort?: 'low' | 'high';
 }
 
 interface SuccessResponse {
@@ -29,7 +30,7 @@ export default async function handler(
         return;
     }
 
-    const { provider, baseUrl, apiKey, model, messages, max_tokens } =
+    const { provider, baseUrl, apiKey, model, messages, max_tokens, reasoningEffort } =
         req.body as RequestBody;
 
     if (!provider || !apiKey || !model || !messages) {
@@ -78,6 +79,19 @@ export default async function handler(
             model,
             messages,
             max_tokens,
+            ...(reasoningEffort && { reasoning_effort: reasoningEffort }),
+        };
+    } else if (provider === 'grok') {
+        targetUrl = 'https://api.x.ai/v1/chat/completions';
+        headers = {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+        };
+        body = {
+            model,
+            messages,
+            max_tokens,
+            ...(reasoningEffort && { reasoning_effort: reasoningEffort }),
         };
     } else {
         res.status(400).json({ error: 'Invalid provider', code: 'server' });
