@@ -19,6 +19,8 @@ export function useSubmitHandler() {
         providers,
         setMindMap,
         addPendingSubtree,
+        setStreamingText,
+        setIsStreaming,
     } = useStore();
 
     const hasExistingMindmap = useCallback(async () => {
@@ -41,14 +43,23 @@ export function useSubmitHandler() {
         const { system, user } = buildCreationPrompt(text, 'ko');
 
         try {
+            setIsStreaming(true);
+            setStreamingText('');
+
+            let accumulated = '';
             const response = await callLLM({
                 provider,
                 messages: [
                     { role: 'system', content: system },
                     { role: 'user', content: user },
                 ],
+                onChunk: (chunk: string) => {
+                    accumulated += chunk;
+                    setStreamingText(accumulated);
+                },
             });
 
+            // 스트리밍 완료 후 파싱
             const mindMapData = parseMindMapResponse(response);
             setMindMap(mindMapData);
 
@@ -68,8 +79,10 @@ export function useSubmitHandler() {
         } catch (error) {
             const message = error instanceof Error ? error.message : '알 수 없는 오류';
             toast.error(`마인드맵 생성 실패: ${message}`);
+        } finally {
+            setIsStreaming(false);
         }
-    }, [inputText, settings, providers, setMindMap, clearInputText]);
+    }, [inputText, settings, providers, setMindMap, clearInputText, setStreamingText, setIsStreaming]);
 
     const handleAdd = useCallback(async () => {
         const text = inputText.trim();
@@ -84,16 +97,10 @@ export function useSubmitHandler() {
         }
 
         try {
-            // 1. 서브트리 생성
             const subtree = await buildSubtree(text, provider);
-
-            // 2. 배치 위치 결정
             const placement = await placeSubtree(subtree, settings);
-
-            // 3. 서브트리를 pending 상태로 트리에 삽입
             addPendingSubtree(placement.targetNodeId, subtree);
 
-            // 4. 서브트리 루트 임베딩 저장
             const { embedText } = await import('../lib/embedding/embeddingService.js');
             const vector = await embedText(subtree.topic, settings);
             await saveEmbedding(subtree.id, vector);

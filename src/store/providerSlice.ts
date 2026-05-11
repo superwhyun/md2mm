@@ -27,7 +27,7 @@ const defaultSettings: AppSettings = {
 
 export const createProviderSlice: StateCreator<ProviderSlice> = (set, get) => ({
     providers: storageGet<LLMProvider[]>(STORAGE_KEYS.PROVIDERS, []),
-    settings: storageGet<AppSettings>(STORAGE_KEYS.SETTINGS, defaultSettings),
+    settings: { ...defaultSettings, ...storageGet<AppSettings>(STORAGE_KEYS.SETTINGS, defaultSettings) },
 
     addProvider: (provider: Omit<LLMProvider, 'id'>) => {
         const newProvider: LLMProvider = {

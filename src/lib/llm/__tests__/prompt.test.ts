@@ -35,4 +35,22 @@ describe('buildCreationPrompt', () => {
         expect(result.user).toBeDefined();
         expect(result.user.length).toBeGreaterThan(0);
     });
+
+    it('문서체(평서문) 작성 지시가 포함된다', () => {
+        const result = buildCreationPrompt('test', 'ko');
+        expect(result.system).toContain('문서체');
+        expect(result.system).toContain('평서문');
+    });
+
+    it('경어체 사용 금지 지시가 포함된다', () => {
+        const result = buildCreationPrompt('test', 'ko');
+        expect(result.system).toContain('경어체');
+        expect(result.system).toContain('존댓말');
+    });
+
+    it('루트 노드에 제목 배치 지시가 포함된다', () => {
+        const result = buildCreationPrompt('test', 'ko');
+        expect(result.system).toContain('루트 노드');
+        expect(result.system).toContain('제목');
+    });
 });

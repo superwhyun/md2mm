@@ -6,6 +6,7 @@ import { MindMapControls } from '../mindmap/MindMapControls.js';
 import { MindMapSearch } from '../mindmap/MindMapSearch.js';
 import { EmptyState } from '../ui/EmptyState.js';
 import { ConfirmBar } from '../mindmap/ConfirmBar.js';
+import { StreamingOverlay } from '../mindmap/StreamingOverlay.js';
 import { useUndoRedoShortcut } from '../../hooks/useUndoRedoShortcut.js';
 import { countPendingNodes } from '../../store/mindmapSlice.js';
 import { saveMindmap } from '../../lib/db.js';
@@ -82,6 +83,7 @@ export function RightPanel() {
                     onConfirm={handleConfirm}
                     onRetry={handleRetry}
                 />
+                <StreamingOverlay />
             </div>
         );
     }
