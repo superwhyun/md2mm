@@ -43,9 +43,6 @@ export function useSubmitHandler() {
         const { system, user } = buildCreationPrompt(text, 'ko');
 
         try {
-            setIsStreaming(true);
-            setStreamingText('');
-
             let accumulated = '';
             const response = await callLLM({
                 provider,
@@ -59,7 +56,6 @@ export function useSubmitHandler() {
                 },
             });
 
-            // 스트리밍 완료 후 파싱
             const mindMapData = parseMindMapResponse(response);
             setMindMap(mindMapData);
 
@@ -79,10 +75,8 @@ export function useSubmitHandler() {
         } catch (error) {
             const message = error instanceof Error ? error.message : '알 수 없는 오류';
             toast.error(`마인드맵 생성 실패: ${message}`);
-        } finally {
-            setIsStreaming(false);
         }
-    }, [inputText, settings, providers, setMindMap, clearInputText, setStreamingText, setIsStreaming]);
+    }, [inputText, settings, providers, setMindMap, clearInputText, setStreamingText]);
 
     const handleAdd = useCallback(async () => {
         const text = inputText.trim();
@@ -114,13 +108,20 @@ export function useSubmitHandler() {
     }, [inputText, settings, providers, addPendingSubtree, clearInputText]);
 
     const handleSubmit = useCallback(async () => {
-        const existing = await hasExistingMindmap();
-        if (existing) {
-            await handleAdd();
-        } else {
-            await handleCreate();
+        // 버튼 클릭 즉시 모달 표시
+        setIsStreaming(true);
+        setStreamingText('');
+        try {
+            const existing = await hasExistingMindmap();
+            if (existing) {
+                await handleAdd();
+            } else {
+                await handleCreate();
+            }
+        } finally {
+            setIsStreaming(false);
         }
-    }, [hasExistingMindmap, handleCreate, handleAdd]);
+    }, [hasExistingMindmap, handleCreate, handleAdd, setIsStreaming, setStreamingText]);
 
     return { handleSubmit, hasExistingMindmap };
 }
