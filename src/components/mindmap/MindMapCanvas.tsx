@@ -28,6 +28,8 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
     const selectedNodeRef = useRef<{ id: string; topic: string } | null>(null);
     const skipRefreshRef = useRef(false);
     const prevNodeDataRef = useRef<MindMapData['nodeData'] | null>(null);
+    // 편집 완료 직후 발생하는 insertSibling을 무시하기 위한 플래그
+    const justFinishedEditRef = useRef(false);
     const { updateNode, deleteNode, setIsDirty, syncAddChildNode, setMindMap, data: storeData } = useStore();
 
     useEffect(() => {
@@ -49,7 +51,7 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
             editable: true,
             contextMenu: false,
             toolBar: false,
-            keypress: false,
+            keypress: true,
         });
 
         const mindData = toMindElixirFull(data);
@@ -78,6 +80,23 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
                 skipRefreshRef.current = true;
                 updateNode(id, topic);
                 setIsDirty(true);
+                // 편집 완료 직후 insertSibling 무시
+                justFinishedEditRef.current = true;
+            } else if (op.name === 'insertSibling') {
+                // 편집 완료 직후의 insertSibling은 무시 (Enter로 편집 완료만 하고 sibling 생성은 원치 않음)
+                if (justFinishedEditRef.current) {
+                    justFinishedEditRef.current = false;
+                    return;
+                }
+                // 선택 상태에서 Enter → sibling 생성 (정상 동작)
+                if (op.obj) {
+                    const { id, topic, parent } = op.obj as { id: string; topic: string; parent?: { id: string } };
+                    if (parent?.id) {
+                        skipRefreshRef.current = true;
+                        syncAddChildNode(parent.id, id, topic);
+                        setIsDirty(true);
+                    }
+                }
             } else if (op.name === 'moveNode') {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const raw = mind.getData() as any;
