@@ -1,0 +1,30 @@
+{
+    "step": 5,
+    "name": "subtree-generation",
+    "status": "completed",
+    "summary": "Light LLM 기반 서브트리 생성기 구현: 텍스트 → 미니 서브트리 JSON 변환, 파싱 실패 시 1회 재시도 후 단일 노드 fallback.",
+    "completed_work": [
+        "src/lib/mindmap/subtreeBuilder.ts: SubtreeNode 타입, buildSubtree 함수, parseSubtreeJSON/validateSubtree 파서, makeFallbackNode fallback",
+        "src/lib/mindmap/__tests__/subtreeBuilder.test.ts: 6건 테스트 (정상/코드블록/fallback/빈topic/중첩구조)"
+    ],
+    "files_changed": [
+        "src/lib/mindmap/subtreeBuilder.ts (신규)",
+        "src/lib/mindmap/__tests__/subtreeBuilder.test.ts (신규)"
+    ],
+    "decisions": [
+        "서브트리 JSON 스키마: {id, topic, children[]} (MindMapNode와 동일 구조)",
+        "임시 ID 형식: 't{숫자}'",
+        "파싱 실패 시 1회 재시도, 2회 연속 실패 시 입력 텍스트 요약을 단일 노드로 fallback",
+        "스트리밍 미사용 (서브트리는 작으므로 완성된 JSON 한번에 수신)"
+    ],
+    "verification": {
+        "build": "npm run build - 통과",
+        "test": "npm test - 12 test files, 111 tests all passed"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "step6 (cosine-matching): 서브트리 루트 노드 임베딩 → 기존 노드들과 코사인 유사도 비교 → 최적 부착 위치 결정"
+    ],
+    "blockers": [],
+    "resume_hint": "step5 완료. step6는 embeddingService의 embedText + cosineSimilarity + findMostSimilar를 사용해 서브트리 부착 위치 결정."
+}
