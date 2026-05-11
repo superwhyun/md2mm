@@ -1,14 +1,34 @@
-// Step4에서 새 프롬프트 빌더로 교체 예정
-// 이 파일은 임시 스텁입니다.
+interface CreationPrompt {
+    system: string;
+    user: string;
+}
 
-export function buildSynthesisPrompt(
-    _inputs: never,
-    _language: never,
-    _depth: never,
-    _customPrompt?: never
-): { system: string; user: string } {
+const languageMap: Record<string, string> = {
+    ko: '한국어',
+    en: 'English',
+    auto: '입력 텍스트와 동일한 언어로 출력',
+};
+
+export function buildCreationPrompt(
+    text: string,
+    language: 'ko' | 'en' | 'auto' = 'ko'
+): CreationPrompt {
+    const systemPrompt = `당신은 텍스트를 분석해 마인드맵 구조로 정리하는 전문가입니다.
+
+[지시사항]
+- 입력 텍스트의 내용을 최대한 유지하면서 구조화하세요.
+- 문장의 형태를 원본 그대로 유지하세요.
+- 결과를 계층적 마인드맵 JSON으로만 출력하세요. 설명 텍스트 없이 JSON만.
+- 출력 언어: ${languageMap[language]}
+- 각 문장별로 개별 노드(topic)를 생성하여 연결하세요.
+- children 필드는 항상 배열로, 없으면 빈 배열 []
+
+[출력 형식]
+반드시 아래 JSON 스키마를 따르세요:
+{"root":{"id":"root","topic":"중심주제","children":[{"id":"n1","topic":"항목","children":[]}]}}`;
+
     return {
-        system: '',
-        user: '',
+        system: systemPrompt,
+        user: `[입력 텍스트]\n${text}`,
     };
 }

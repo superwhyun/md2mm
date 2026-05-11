@@ -7,9 +7,10 @@ interface PasteAreaProps {
     onSubmit: () => void;
     disabled?: boolean;
     placeholder?: string;
+    buttonText?: string;
 }
 
-export function PasteArea({ value, onChange, onSubmit, disabled, placeholder }: PasteAreaProps) {
+export function PasteArea({ value, onChange, onSubmit, disabled, placeholder, buttonText }: PasteAreaProps) {
     const [localText, setLocalText] = useState(value);
 
     const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
@@ -61,7 +62,7 @@ export function PasteArea({ value, onChange, onSubmit, disabled, placeholder }: 
                 disabled={disabled || !localText.trim()}
                 className="mt-3 w-full px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
-                제출
+                {buttonText || '제출'}
             </button>
         </div>
     );

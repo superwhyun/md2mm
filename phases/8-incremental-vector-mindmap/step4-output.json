@@ -1,0 +1,40 @@
+{
+    "step": 4,
+    "name": "initial-creation-flow",
+    "status": "completed",
+    "summary": "초기 마인드맵 생성 플로우 구현: 단일 텍스트 → buildCreationPrompt → Strong LLM → parseMindMapResponse → 렌더링 → IndexedDB 저장 → 임베딩 일괄 생성. 초기화 버튼 및 동적 버튼 텍스트 포함.",
+    "completed_work": [
+        "src/lib/llm/prompt.ts: buildCreationPrompt 함수 구현 (단일 텍스트 입력, 언어 설정)",
+        "src/lib/llm/__tests__/prompt.test.ts: 테스트 6건 추가",
+        "src/hooks/useSubmitHandler.ts: 생성 모드 제출 핸들러 구현 (Strong LLM 선택, IndexedDB 저장, 임베딩 배치)",
+        "src/components/layout/LeftPanel.tsx: useSubmitHandler 연동, 초기화 버튼 추가, 버튼 텍스트 동적 변경",
+        "src/components/input-panel/PasteArea.tsx: buttonText prop 추가"
+    ],
+    "files_changed": [
+        "src/lib/llm/prompt.ts",
+        "src/lib/llm/__tests__/prompt.test.ts (신규)",
+        "src/hooks/useSubmitHandler.ts (신규)",
+        "src/components/layout/LeftPanel.tsx",
+        "src/components/input-panel/PasteArea.tsx"
+    ],
+    "decisions": [
+        "Strong LLM 선택: strongModelId 우선 → 없으면 defaultProviderId",
+        "생성 후 자동으로 모든 노드 임베딩을 IndexedDB에 저장",
+        "초기화 버튼: confirm 다이얼로그 → clearAll() 호출 → store reset",
+        "추가 모드 진입점은 console.log로 스텁 처리 (step5-6에서 구현)",
+        "버튼 텍스트: IndexedDB 마인드맵 유무에 따라 '마인드맵 생성'/'추가하기'"
+    ],
+    "verification": {
+        "build": "npm run build - 통과 (0 errors)",
+        "test": "npm test - 11 test files, 105 tests all passed"
+    },
+    "known_issues": [
+        "추가 모드는 스텁 상태 (step5-6에서 구현)",
+        "StreamingOverlay는 여전히 no-op"
+    ],
+    "next_actions": [
+        "step5 (subtree-generation): 추가 입력에 대한 서브트리 LLM 생성 플로우 구현"
+    ],
+    "blockers": [],
+    "resume_hint": "step4 완료. step5는 Light LLM으로 추가 입력 서브트리 JSON 생성, db.ts 연동."
+}
