@@ -14,6 +14,7 @@ export type MindMapNode = {
     id: string;
     topic: string;
     children?: MindMapNode[];
+    pending?: boolean;
 };
 
 export type MindMapData = {

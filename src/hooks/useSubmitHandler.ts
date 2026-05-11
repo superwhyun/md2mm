@@ -5,8 +5,10 @@ import { buildCreationPrompt } from '../lib/llm/prompt.js';
 import { parseMindMapResponse } from '../lib/llm/parseResponse.js';
 import { saveMindmap, loadMindmap } from '../lib/db.js';
 import { embedBatch } from '../lib/embedding/embeddingService.js';
-import { saveEmbeddingsBatch } from '../lib/db.js';
+import { saveEmbeddingsBatch, saveEmbedding } from '../lib/db.js';
 import { collectNodes } from '../lib/mindmap/traverse.js';
+import { buildSubtree } from '../lib/mindmap/subtreeBuilder.js';
+import { placeSubtree } from '../lib/mindmap/nodePlacer.js';
 import { toast } from '../lib/toast.js';
 
 export function useSubmitHandler() {
@@ -16,6 +18,7 @@ export function useSubmitHandler() {
         settings,
         providers,
         setMindMap,
+        addPendingSubtree,
     } = useStore();
 
     const hasExistingMindmap = useCallback(async () => {
@@ -27,7 +30,6 @@ export function useSubmitHandler() {
         const text = inputText.trim();
         if (!text) return;
 
-        // Strong LLM 선택
         const strongProviderId = settings.strongModelId || settings.defaultProviderId;
         const provider = providers.find((p) => p.id === strongProviderId);
 
@@ -50,10 +52,8 @@ export function useSubmitHandler() {
             const mindMapData = parseMindMapResponse(response);
             setMindMap(mindMapData);
 
-            // IndexedDB 저장
             await saveMindmap(mindMapData);
 
-            // 임베딩 생성 및 저장
             const nodes = collectNodes(mindMapData.nodeData);
             const texts = nodes.map((n) => n.topic);
             const vectors = await embedBatch(texts, settings);
@@ -72,9 +72,39 @@ export function useSubmitHandler() {
     }, [inputText, settings, providers, setMindMap, clearInputText]);
 
     const handleAdd = useCallback(async () => {
-        // Step5-6에서 구현
-        console.log('[추가 모드] inputText:', inputText);
-    }, [inputText]);
+        const text = inputText.trim();
+        if (!text) return;
+
+        const lightProviderId = settings.lightModelId || settings.defaultProviderId;
+        const provider = providers.find((p) => p.id === lightProviderId);
+
+        if (!provider) {
+            toast.error('LLM Provider를 먼저 설정해주세요.');
+            return;
+        }
+
+        try {
+            // 1. 서브트리 생성
+            const subtree = await buildSubtree(text, provider);
+
+            // 2. 배치 위치 결정
+            const placement = await placeSubtree(subtree, settings);
+
+            // 3. 서브트리를 pending 상태로 트리에 삽입
+            addPendingSubtree(placement.targetNodeId, subtree);
+
+            // 4. 서브트리 루트 임베딩 저장
+            const { embedText } = await import('../lib/embedding/embeddingService.js');
+            const vector = await embedText(subtree.topic, settings);
+            await saveEmbedding(subtree.id, vector);
+
+            clearInputText();
+            toast.success('서브트리가 추가되었습니다. 확정 또는 취소해주세요.');
+        } catch (error) {
+            const message = error instanceof Error ? error.message : '알 수 없는 오류';
+            toast.error(`서브트리 추가 실패: ${message}`);
+        }
+    }, [inputText, settings, providers, addPendingSubtree, clearInputText]);
 
     const handleSubmit = useCallback(async () => {
         const existing = await hasExistingMindmap();

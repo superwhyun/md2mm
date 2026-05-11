@@ -19,6 +19,7 @@ export interface MindmapSlice {
     redo: () => void;
     reset: () => void;
     _pushUndo: (snapshot: MindMapNode) => void;
+    addPendingSubtree: (parentId: string, subtree: MindMapNode) => void;
 }
 
 const initialState = {
@@ -198,5 +199,27 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
     reset: () => {
         set({ data: null, isDirty: false, undoStack: [], redoStack: [] });
         storageSet(STORAGE_KEYS.MINDMAP, null);
+    },
+
+    addPendingSubtree: (parentId: string, subtree: MindMapNode) => {
+        const { data, _pushUndo } = get();
+        if (!data) return;
+
+        _pushUndo(data.nodeData);
+
+        // 서브트리 모든 노드에 pending: true 설정
+        function markPending(node: MindMapNode): MindMapNode {
+            return {
+                ...node,
+                pending: true,
+                children: (node.children || []).map(markPending),
+            };
+        }
+
+        const pendingSubtree = markPending(subtree);
+        const updatedNodeData = addChildToNode(data.nodeData, parentId, pendingSubtree);
+        const updatedData = { ...data, nodeData: updatedNodeData };
+        set({ data: updatedData, isDirty: true, redoStack: [] });
+        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
     },
 });
