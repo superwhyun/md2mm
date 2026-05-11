@@ -1,0 +1,34 @@
+{
+    "step": 2,
+    "name": "embedding-service",
+    "status": "completed",
+    "summary": "임베딩 서비스 구현: OpenAI API + @xenova/transformers local fallback, cosineSimilarity/findMostSimilar 유틸리티. 단위 테스트 15건 통과.",
+    "completed_work": [
+        "npm install @xenova/transformers",
+        "src/lib/embedding/embeddingService.ts: embedText, embedBatch, cosineSimilarity, findMostSimilar 구현",
+        "src/lib/embedding/__tests__/embeddingService.test.ts: cosineSimilarity(7건), findMostSimilar(3건), embedText/embedBatch mock 테스트(5건)"
+    ],
+    "files_changed": [
+        "package.json (@xenova/transformers 추가)",
+        "src/lib/embedding/embeddingService.ts (신규)",
+        "src/lib/embedding/__tests__/embeddingService.test.ts (신규)"
+    ],
+    "decisions": [
+        "OpenAI Embeddings API 직접 호출 (POST /v1/embeddings), proxy 경유하지 않음",
+        "local 모델: Xenova/all-MiniLM-L6-v2, mean pooling + normalize",
+        "local pipeline은 최초 호출 시 로드 후 캐시 (싱글톤)",
+        "auto 모드: OpenAI 시도 → 실패 시 local fallback",
+        "openai 모드: 실패 시 throw (fallback 없음)",
+        "cosineSimilarity: 0 벡터에 대해 0 반환 (제로 노름 보호)"
+    ],
+    "verification": {
+        "build": "npm run build - 통과 (0 errors)",
+        "test": "npm test - 11 test files, 110 tests all passed (embeddingService.test.ts 15건 포함)"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "step3 (input-simplification): 입력 패널 단순화 - SynthesisLanguage/SynthesisDepth 제거, 단일 입력 모드로 전환"
+    ],
+    "blockers": [],
+    "resume_hint": "step2 완료. step3는 입력 패널 UI를 단순화하고 기존 synthesis 설정을 제거하는 작업."
+}
