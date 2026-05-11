@@ -50,7 +50,19 @@ describe('buildCreationPrompt', () => {
 
     it('루트 노드에 제목 배치 지시가 포함된다', () => {
         const result = buildCreationPrompt('test', 'ko');
-        expect(result.system).toContain('루트 노드');
+        expect(result.system).toContain('root');
         expect(result.system).toContain('제목');
+    });
+
+    it('작성 순서(제목 우선 도출) 지시가 포함된다', () => {
+        const result = buildCreationPrompt('test', 'ko');
+        expect(result.system).toContain('작성 순서');
+        expect(result.system).toContain('대표 제목');
+        expect(result.system).toContain('전체를 아우르는');
+    });
+
+    it('첫 문장을 단순 복사하지 말라는 지시가 포함된다', () => {
+        const result = buildCreationPrompt('test', 'ko');
+        expect(result.system).toContain('첫 문장을 복사하지 마세요');
     });
 });
