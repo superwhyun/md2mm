@@ -47,7 +47,6 @@ export function RightPanel() {
 
     const handleRetry = useCallback(async () => {
         removePendingNodes();
-        // Strong LLM으로 재시도
         const strongProviderId = settings.strongModelId || settings.defaultProviderId;
         const provider = providers.find((p) => p.id === strongProviderId);
         if (!provider) {
@@ -98,6 +97,7 @@ export function RightPanel() {
                     '제출 버튼을 눌러주세요',
                 ]}
             />
+            <StreamingOverlay />
         </div>
     );
 }
