@@ -25,7 +25,6 @@ export function parseMindMapResponse(raw: string): MindMapData {
         const validated = SynthesisResponseSchema.parse(parsed);
         return {
             nodeData: validated.root,
-            callouts: {},
         };
     } catch {
         // 실패하면 다음 방법 시도
@@ -40,7 +39,6 @@ export function parseMindMapResponse(raw: string): MindMapData {
             const validated = SynthesisResponseSchema.parse(parsed);
             return {
                 nodeData: validated.root,
-                callouts: {},
             };
         }
     } catch {
@@ -56,7 +54,6 @@ export function parseMindMapResponse(raw: string): MindMapData {
             const validated = SynthesisResponseSchema.parse(parsed);
             return {
                 nodeData: validated.root,
-                callouts: {},
             };
         }
     } catch {
@@ -73,7 +70,6 @@ export function parseMindMapResponse(raw: string): MindMapData {
             const validated = SynthesisResponseSchema.parse(parsed);
             return {
                 nodeData: validated.root,
-                callouts: {},
             };
         }
     } catch {

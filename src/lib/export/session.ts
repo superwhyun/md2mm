@@ -9,15 +9,8 @@ const MindMapNodeSchema: z.ZodType<{ id: string; topic: string; children?: unkno
     })
 );
 
-const CalloutSchema = z.object({
-    nodeId: z.string(),
-    text: z.string(),
-    updatedAt: z.number(),
-});
-
 const MindMapDataSchema = z.object({
     nodeData: MindMapNodeSchema,
-    callouts: z.record(CalloutSchema),
 });
 
 const LLMInputSchema = z.object({

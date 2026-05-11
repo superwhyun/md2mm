@@ -3,29 +3,23 @@ import MindElixir from 'mind-elixir';
 import type { MindMapData } from '../../types/index.js';
 import { toMindElixirFull } from '../../lib/mindmap/transform.js';
 import { useStore } from '../../store/index.js';
-import { NodeContextMenu } from './NodeContextMenu.js';
 import { toast } from '../../lib/toast.js';
-
 interface MindMapCanvasProps {
     data: MindMapData;
-    onEditCallout?: (nodeId: string) => void;
     mindRef?: React.MutableRefObject<InstanceType<typeof MindElixir> | null>;
 }
 
-interface ContextMenuState {
-    nodeId: string;
-    x: number;
-    y: number;
-}
-
-export function MindMapCanvas({ data, onEditCallout, mindRef: externalMindRef }: MindMapCanvasProps) {
+export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const internalMindRef = useRef<InstanceType<typeof MindElixir> | null>(null);
     const mindRef = externalMindRef || internalMindRef;
     const previousTopicRef = useRef<string>('');
-    const { updateNode, addChildNode, deleteNode, updateCallout, setIsDirty } = useStore();
-
-    const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+    // 현재 선택된 노드 (우클릭 컨텍스트 메뉴용)
+    const selectedNodeRef = useRef<{ id: string; topic: string } | null>(null);
+    // mind-elixir 네이티브 조작으로 store를 동기화할 때 refresh를 건너뛰기 위한 플래그
+    const skipRefreshRef = useRef(false);
+    const prevNodeDataRef = useRef<any>(null);
+    const { updateNode, addChildNode, deleteNode, setIsDirty, syncAddChildNode } = useStore();
 
     // mind-elixir 인스턴스에 접근할 수 있도록 ref 설정
     useEffect(() => {
@@ -57,41 +51,50 @@ export function MindMapCanvas({ data, onEditCallout, mindRef: externalMindRef }:
         mind.init(mindData);
         mindRef.current = mind;
 
-        // 노드 선택 이벤트 (편집 전 토픽 저장)
-        mind.bus.addListener('selectNode', (nodeObj: unknown, e?: unknown) => {
+        // 노드 선택 이벤트 (선택 노드 추적)
+        mind.bus.addListener('selectNode', (nodeObj: unknown) => {
             const node = nodeObj as { id: string; topic: string };
             previousTopicRef.current = node.topic;
-
-            // 우클릭 시 컨텍스트 메뉴
-            const mouseEvent = e as MouseEvent | undefined;
-            if (mouseEvent && mouseEvent.button === 2) {
-                mouseEvent.preventDefault();
-                setContextMenu({
-                    nodeId: node.id,
-                    x: mouseEvent.clientX,
-                    y: mouseEvent.clientY,
-                });
-            }
+            selectedNodeRef.current = { id: node.id, topic: node.topic };
         });
 
         // 작업 완료 이벤트
         mind.bus.addListener('operation', (operation: unknown) => {
             const op = operation as { name: string; obj?: { id: string; topic: string } };
+            console.log('[MindMap] operation:', op.name, op.obj);
 
             if (op.name === 'finishEdit' && op.obj) {
                 const { id, topic } = op.obj;
+                console.log('[MindMap] finishEdit id:', id, 'topic:', JSON.stringify(topic));
 
                 // 빈 텍스트 방지
                 if (!topic || topic.trim() === '') {
-                    (mind as unknown as { reshapeNode: (id: string, data: { topic: string }) => void }).reshapeNode(id, { topic: previousTopicRef.current });
+                    const prevTopic = previousTopicRef.current || '노드';
+                    if (mind.container.querySelector(`[data-id="${id}"]`)) {
+                        mind.reshapeNode(id, { topic: prevTopic });
+                    }
                     toast.error('노드 텍스트는 비워둘 수 없습니다.');
                     return;
                 }
 
+                skipRefreshRef.current = true;
                 updateNode(id, topic);
                 setIsDirty(true);
             } else if (op.name === 'moveNode') {
-                // 드래그 완료
+                setIsDirty(true);
+            } else if ((op.name === 'addChild' || op.name === 'insertSibling') && op.obj) {
+                // Tab(addChild)/Enter(insertSibling) 등 mind-elixir 네이티브 노드 추가 → store 역동기화
+                const { id, topic, parent } = op.obj as { id: string; topic: string; parent?: { id: string } };
+                if (parent?.id) {
+                    skipRefreshRef.current = true;
+                    syncAddChildNode(parent.id, id, topic);
+                    setIsDirty(true);
+                }
+            } else if (op.name === 'removeNode' && op.obj) {
+                // Delete 키 등 mind-elixir 네이티브 삭제 → store에 역동기화
+                const { id } = op.obj as { id: string };
+                skipRefreshRef.current = true;
+                deleteNode(id);
                 setIsDirty(true);
             }
         });
@@ -102,63 +105,24 @@ export function MindMapCanvas({ data, onEditCallout, mindRef: externalMindRef }:
         };
     }, []);
 
-    // 데이터 변경 감지
+    // 데이터 변경 감지 (mind-elixir 네이티브 조작 동기화 시엔 refresh 건너뜀)
     useEffect(() => {
         if (mindRef.current) {
+            if (skipRefreshRef.current) {
+                skipRefreshRef.current = false;
+                prevNodeDataRef.current = data.nodeData;
+                return;
+            }
+            
+            // nodeData 구조가 동일하다면 DOM 전체를 재생성(refresh)하지 않음.
+            if (prevNodeDataRef.current === data.nodeData) {
+                return;
+            }
+
             mindRef.current.refresh(toMindElixirFull(data));
+            prevNodeDataRef.current = data.nodeData;
         }
     }, [data]);
-
-    // 컨텍스트 메뉴 핸들러
-    const handleEdit = useCallback(() => {
-        if (contextMenu && mindRef.current) {
-            const nodeEle = mindRef.current.container.querySelector(`[data-id="${contextMenu.nodeId}"]`);
-            if (nodeEle) {
-                (mindRef.current as unknown as { beginEdit: (ele: Element) => void }).beginEdit(nodeEle);
-            }
-        }
-    }, [contextMenu]);
-
-    const handleAddChild = useCallback(() => {
-        if (contextMenu) {
-            const newId = addChildNode(contextMenu.nodeId);
-            setIsDirty(true);
-
-            // 새 노드 추가 후 편집 모드 진입
-            setTimeout(() => {
-                if (mindRef.current && newId) {
-                    const nodeEle = mindRef.current.container.querySelector(`[data-id="${newId}"]`);
-                    if (nodeEle) {
-                        (mindRef.current as unknown as { beginEdit: (ele: Element) => void }).beginEdit(nodeEle);
-                    }
-                }
-            }, 100);
-        }
-    }, [contextMenu, addChildNode, setIsDirty, mindRef]);
-
-    const handleAddCallout = useCallback(() => {
-        if (contextMenu) {
-            const hasCallout = data.callouts[contextMenu.nodeId];
-            if (hasCallout) {
-                // 메모 편집
-                onEditCallout?.(contextMenu.nodeId);
-            } else {
-                // 새 메모 추가
-                updateCallout(contextMenu.nodeId, '');
-                onEditCallout?.(contextMenu.nodeId);
-            }
-            setIsDirty(true);
-        }
-    }, [contextMenu, data.callouts, onEditCallout, updateCallout, setIsDirty]);
-
-    const handleDelete = useCallback(() => {
-        if (contextMenu) {
-            deleteNode(contextMenu.nodeId);
-            setIsDirty(true);
-        }
-    }, [contextMenu, deleteNode, setIsDirty]);
-
-    const isRoot = contextMenu?.nodeId === data.nodeData.id;
 
     return (
         <>
@@ -166,22 +130,10 @@ export function MindMapCanvas({ data, onEditCallout, mindRef: externalMindRef }:
                 ref={containerRef}
                 className="w-full h-full"
                 style={{ background: 'var(--color-bg)', minHeight: '400px', width: '100%' }}
-                onContextMenu={(e) => e.preventDefault()}
+                onContextMenu={(e) => {
+                    e.preventDefault();
+                }}
             />
-
-            {contextMenu && (
-                <NodeContextMenu
-                    nodeId={contextMenu.nodeId}
-                    isRoot={isRoot}
-                    x={contextMenu.x}
-                    y={contextMenu.y}
-                    onEdit={handleEdit}
-                    onAddChild={handleAddChild}
-                    onAddCallout={handleAddCallout}
-                    onDelete={handleDelete}
-                    onClose={() => setContextMenu(null)}
-                />
-            )}
         </>
     );
 }

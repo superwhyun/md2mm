@@ -12,9 +12,8 @@ export interface MindmapSlice {
     setMindMap: (data: MindMapData) => void;
     updateNode: (id: string, topic: string) => void;
     addChildNode: (parentId: string) => string | undefined;
+    syncAddChildNode: (parentId: string, nodeId: string, topic: string) => void;
     deleteNode: (id: string) => void;
-    updateCallout: (nodeId: string, text: string) => void;
-    deleteCallout: (nodeId: string) => void;
     setIsDirty: (dirty: boolean) => void;
     undo: () => void;
     redo: () => void;
@@ -112,7 +111,6 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
         const { data, _pushUndo } = get();
         if (!data) return undefined;
 
-        // undo 스택에 현재 상태 저장
         _pushUndo(data.nodeData);
 
         const newChild: MindMapNode = {
@@ -125,8 +123,22 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
         const updatedData = { ...data, nodeData: updatedNodeData };
         set({ data: updatedData, isDirty: true, redoStack: [] });
         storageSet(STORAGE_KEYS.MINDMAP, updatedData);
-        
+
         return newChild.id;
+    },
+
+    // mind-elixir 네이티브 조작(Tab 키 등)으로 추가된 노드를 store에 역동기화
+    syncAddChildNode: (parentId: string, nodeId: string, topic: string) => {
+        const { data, _pushUndo } = get();
+        if (!data) return;
+
+        _pushUndo(data.nodeData);
+
+        const newChild: MindMapNode = { id: nodeId, topic, children: [] };
+        const updatedNodeData = addChildToNode(data.nodeData, parentId, newChild);
+        const updatedData = { ...data, nodeData: updatedNodeData };
+        set({ data: updatedData, isDirty: true, redoStack: [] });
+        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
     },
 
     deleteNode: (id: string) => {
@@ -141,29 +153,6 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
 
         const updatedData = { ...data, nodeData: updatedNodeData };
         set({ data: updatedData, isDirty: true, redoStack: [] });
-        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
-    },
-
-    updateCallout: (nodeId: string, text: string) => {
-        const { data } = get();
-        if (!data) return;
-
-        const updatedCallouts = {
-            ...data.callouts,
-            [nodeId]: { nodeId, text, updatedAt: Date.now() },
-        };
-        const updatedData = { ...data, callouts: updatedCallouts };
-        set({ data: updatedData, isDirty: true });
-        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
-    },
-
-    deleteCallout: (nodeId: string) => {
-        const { data } = get();
-        if (!data) return;
-
-        const { [nodeId]: _, ...remainingCallouts } = data.callouts;
-        const updatedData = { ...data, callouts: remainingCallouts };
-        set({ data: updatedData, isDirty: true });
         storageSet(STORAGE_KEYS.MINDMAP, updatedData);
     },
 

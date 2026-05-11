@@ -8,9 +8,6 @@ const mockMindMap: MindMapData = {
         topic: '주제',
         children: [{ id: 'n1', topic: '하위', children: [] }],
     },
-    callouts: {
-        n1: { nodeId: 'n1', text: '메모', updatedAt: 1000 },
-    },
 };
 
 const mockInputs: LLMInput[] = [
@@ -90,7 +87,6 @@ describe('importSession', () => {
         const json = exportSession(mockMindMap, mockInputs);
         const result = importSession(json);
         expect(result.mindmap.nodeData.topic).toBe('주제');
-        expect(result.mindmap.callouts.n1.text).toBe('메모');
         expect(result.inputs[0].content).toBe('테스트 내용');
     });
 });

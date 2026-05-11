@@ -7,7 +7,7 @@ export type LLMProvider = {
     apiKey: string;
     model: string;
     baseUrl?: string;
-    reasoningEffort?: 'low' | 'high';
+    reasoningEffort?: 'none' | 'low' | 'medium' | 'high';
 };
 
 export type LLMInput = {
@@ -18,12 +18,6 @@ export type LLMInput = {
     collapsed: boolean;
 };
 
-export type Callout = {
-    nodeId: string;
-    text: string;
-    updatedAt: number;
-};
-
 export type MindMapNode = {
     id: string;
     topic: string;
@@ -32,7 +26,6 @@ export type MindMapNode = {
 
 export type MindMapData = {
     nodeData: MindMapNode;
-    callouts: Record<string, Callout>;
 };
 
 export type SynthesisLanguage = 'ko' | 'en' | 'auto';

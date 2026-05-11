@@ -22,7 +22,7 @@ export function ProviderForm({ initialData, onSave, onCancel }: ProviderFormProp
         apiKey: initialData?.apiKey ?? '',
         model: initialData?.model ?? '',
         baseUrl: initialData?.baseUrl ?? '',
-        reasoningEffort: initialData?.reasoningEffort as 'low' | 'high' | undefined,
+        reasoningEffort: initialData?.reasoningEffort as 'none' | 'low' | 'medium' | 'high' | undefined,
     });
     const [showApiKey, setShowApiKey] = useState(false);
     const [errors, setErrors] = useState<FormErrors>({});
@@ -179,36 +179,24 @@ export function ProviderForm({ initialData, onSave, onCancel }: ProviderFormProp
                         Reasoning (추론)
                     </label>
                     <div className="flex gap-4">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                            <input
-                                type="radio"
-                                name="reasoningEffort"
-                                checked={!formData.reasoningEffort}
-                                onChange={() => setFormData({ ...formData, reasoningEffort: undefined })}
-                                className="w-4 h-4 text-blue-600 border-zinc-300 focus:ring-blue-500"
-                            />
-                            <span className="text-sm text-zinc-600">사용 안 함</span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                            <input
-                                type="radio"
-                                name="reasoningEffort"
-                                checked={formData.reasoningEffort === 'low'}
-                                onChange={() => setFormData({ ...formData, reasoningEffort: 'low' })}
-                                className="w-4 h-4 text-blue-600 border-zinc-300 focus:ring-blue-500"
-                            />
-                            <span className="text-sm text-zinc-600">Low</span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                            <input
-                                type="radio"
-                                name="reasoningEffort"
-                                checked={formData.reasoningEffort === 'high'}
-                                onChange={() => setFormData({ ...formData, reasoningEffort: 'high' })}
-                                className="w-4 h-4 text-blue-600 border-zinc-300 focus:ring-blue-500"
-                            />
-                            <span className="text-sm text-zinc-600">High</span>
-                        </label>
+                        {([
+                            { value: undefined, label: '사용 안 함' },
+                            { value: 'none' as const, label: 'None' },
+                            { value: 'low' as const, label: 'Low' },
+                            { value: 'medium' as const, label: 'Medium' },
+                            { value: 'high' as const, label: 'High' },
+                        ] as const).map(({ value, label }) => (
+                            <label key={label} className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="reasoningEffort"
+                                    checked={formData.reasoningEffort === value}
+                                    onChange={() => setFormData({ ...formData, reasoningEffort: value })}
+                                    className="w-4 h-4 text-blue-600 border-zinc-300 focus:ring-blue-500"
+                                />
+                                <span className="text-sm text-zinc-600">{label}</span>
+                            </label>
+                        ))}
                     </div>
                     {formData.type === 'anthropic' && (
                         <p className="mt-1 text-[10px] text-zinc-400">

@@ -62,9 +62,4 @@ describe('parseMindMapResponse', () => {
         expect(() => parseMindMapResponse('')).toThrow(LLMError);
     });
 
-    it('callouts가 빈 객체로 초기화된다', () => {
-        const input = '{"root":{"id":"root","topic":"test","children":[]}}';
-        const result = parseMindMapResponse(input);
-        expect(result.callouts).toEqual({});
-    });
 });

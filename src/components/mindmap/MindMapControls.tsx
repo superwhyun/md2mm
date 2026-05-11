@@ -4,8 +4,7 @@ import {
     CornersIn,
     CaretDown,
     ArrowUUpLeft,
-    ArrowUUpRight,
-    Chat
+    ArrowUUpRight
 } from '@phosphor-icons/react';
 import type MindElixir from 'mind-elixir';
 
@@ -15,8 +14,6 @@ interface MindMapControlsProps {
     canRedo: boolean;
     onUndo: () => void;
     onRedo: () => void;
-    calloutVisible: boolean;
-    onToggleCallout: () => void;
 }
 
 export function MindMapControls({
@@ -25,8 +22,6 @@ export function MindMapControls({
     canRedo,
     onUndo,
     onRedo,
-    calloutVisible,
-    onToggleCallout,
 }: MindMapControlsProps) {
     const handleZoomIn = () => {
         if (mindRef.current) {
@@ -68,23 +63,6 @@ export function MindMapControls({
 
     return (
         <div className="absolute bottom-4 right-4 flex flex-col gap-1 bg-white border border-zinc-200/50 rounded-xl shadow-[0_4px_12px_-4px_rgba(0,0,0,0.1)] p-1">
-            {/* Callout Toggle */}
-            <button
-                onClick={onToggleCallout}
-                className={`
-          p-2 rounded-lg transition-colors
-          ${calloutVisible
-                        ? 'bg-blue-50 text-blue-600'
-                        : 'hover:bg-zinc-100 text-zinc-600'
-                    }
-        `}
-                title={calloutVisible ? '메모 숨기기' : '메모 보이기'}
-            >
-                <Chat size={18} />
-            </button>
-
-            <div className="w-full h-px bg-zinc-200/50 my-1" />
-
             {/* Undo/Redo */}
             <button
                 onClick={onUndo}

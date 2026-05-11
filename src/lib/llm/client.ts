@@ -9,7 +9,7 @@ interface ProxyRequest {
     messages: { role: 'user' | 'assistant' | 'system'; content: string }[];
     max_tokens?: number;
     stream?: boolean;
-    reasoningEffort?: 'low' | 'high';
+    reasoningEffort?: 'none' | 'low' | 'medium' | 'high';
 }
 
 interface ProxySuccessResponse {

@@ -40,6 +40,14 @@ function apiProxyMiddleware() {
                             targetUrl = 'https://api.openai.com/v1/chat/completions'
                             headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }
                             reqBody = { model, messages, max_tokens, ...(isStream && { stream: true, stream_options: { include_usage: true } }) }
+                        } else if (provider === 'grok') {
+                            targetUrl = 'https://api.x.ai/v1/chat/completions'
+                            headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }
+                            reqBody = {
+                                model, messages, max_tokens,
+                                ...(isStream && { stream: true }),
+                                ...(parsed.reasoningEffort && parsed.reasoningEffort !== 'none' && { reasoning_effort: parsed.reasoningEffort }),
+                            }
                         } else if (provider === 'compatible') {
                             if (!baseUrl) {
                                 res.writeHead(400, { 'Content-Type': 'application/json' })

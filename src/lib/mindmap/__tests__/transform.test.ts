@@ -67,7 +67,6 @@ describe('toMindElixirFull', () => {
     it('MindMapData 전체를 mind-elixir 형태로 변환한다', () => {
         const data: MindMapData = {
             nodeData: { id: 'root', topic: '주제', children: [] },
-            callouts: { n1: { nodeId: 'n1', text: 'test', updatedAt: 0 } },
         };
         const result = toMindElixirFull(data);
         expect(result.nodeData.id).toBe('root');

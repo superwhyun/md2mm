@@ -21,10 +21,13 @@ export function MindMapSearch({ mindRef }: MindMapSearchProps) {
 
         const allNodes = collectNodes(data.nodeData);
 
+        const nodeExists = (id: string) =>
+            !!mind.container.querySelector(`[data-id="${id}"]`);
+
         if (!searchQuery.trim()) {
             // 검색어 없으면 모든 노드 스타일 초기화
             allNodes.forEach((node) => {
-                mind.reshapeNode(node.id, { background: '' });
+                if (nodeExists(node.id)) mind.reshapeNode(node.id, { background: '' });
             });
             setMatchCount(0);
             return;
@@ -34,13 +37,12 @@ export function MindMapSearch({ mindRef }: MindMapSearchProps) {
         let matches = 0;
 
         allNodes.forEach((node) => {
+            if (!nodeExists(node.id)) return;
             const isMatch = node.topic.toLowerCase().includes(lowerQuery);
             if (isMatch) {
                 matches++;
-                // 매칭 노드: 노란색 계열 하이라이트
                 mind.reshapeNode(node.id, { background: '#fef3c7' });
             } else {
-                // 비매칭 노드: 연한 회색
                 mind.reshapeNode(node.id, { background: '#e4e4e7' });
             }
         });
@@ -74,7 +76,9 @@ export function MindMapSearch({ mindRef }: MindMapSearchProps) {
         if (mind && data) {
             const allNodes = collectNodes(data.nodeData);
             allNodes.forEach((node) => {
-                mind.reshapeNode(node.id, { background: '' });
+                if (mind.container.querySelector(`[data-id="${node.id}"]`)) {
+                    mind.reshapeNode(node.id, { background: '' });
+                }
             });
         }
         setMatchCount(0);

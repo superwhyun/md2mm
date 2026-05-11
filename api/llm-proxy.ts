@@ -7,7 +7,7 @@ interface RequestBody {
     model: string;
     messages: { role: 'user' | 'assistant' | 'system'; content: string }[];
     max_tokens?: number;
-    reasoningEffort?: 'low' | 'high';
+    reasoningEffort?: 'none' | 'low' | 'medium' | 'high';
     stream?: boolean;
 }
 
@@ -24,11 +24,21 @@ export default async function handler(req: Request) {
     }
 
     try {
-        const bodyData = (await req.json()) as RequestBody;
+        const bodyData = (await req.json().catch(() => ({}))) as RequestBody;
         const { provider, baseUrl, apiKey, model, messages, max_tokens, reasoningEffort, stream } = bodyData;
 
-        if (!provider || !apiKey || !model || !messages) {
-            return new Response(JSON.stringify({ error: 'Missing required fields', code: 'server' }), {
+        // 상세한 필드 누락 확인
+        const missingFields = [];
+        if (!provider) missingFields.push('provider');
+        if (!apiKey) missingFields.push('apiKey');
+        if (!model) missingFields.push('model');
+        if (!messages || !Array.isArray(messages) || messages.length === 0) missingFields.push('messages');
+
+        if (missingFields.length > 0) {
+            return new Response(JSON.stringify({ 
+                error: `Missing required fields: ${missingFields.join(', ')}`, 
+                code: 'server' 
+            }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' },
             });
@@ -38,11 +48,13 @@ export default async function handler(req: Request) {
         let headers: Record<string, string>;
         let body: Record<string, unknown>;
 
+        const trimmedApiKey = apiKey.trim();
+
         if (provider === 'anthropic') {
             targetUrl = 'https://api.anthropic.com/v1/messages';
             headers = {
                 'Content-Type': 'application/json',
-                'x-api-key': apiKey,
+                'x-api-key': trimmedApiKey,
                 'anthropic-version': '2023-06-01',
             };
             body = {
@@ -58,7 +70,7 @@ export default async function handler(req: Request) {
                 targetUrl = 'https://api.x.ai/v1/chat/completions';
             } else {
                 if (!baseUrl) {
-                    return new Response(JSON.stringify({ error: 'baseUrl required', code: 'server' }), {
+                    return new Response(JSON.stringify({ error: 'baseUrl is required for compatible provider', code: 'server' }), {
                         status: 400,
                         headers: { 'Content-Type': 'application/json' },
                     });
@@ -68,17 +80,19 @@ export default async function handler(req: Request) {
 
             headers = {
                 'Content-Type': 'application/json',
-                Authorization: `Bearer ${apiKey}`,
+                Authorization: `Bearer ${trimmedApiKey}`,
             };
+
+            // OpenAI/Grok 호환 바디 구성
             body = {
                 model,
                 messages,
-                max_tokens,
                 stream: stream ?? false,
-                ...(reasoningEffort && { reasoning_effort: reasoningEffort }),
+                ...(max_tokens && { max_tokens }),
+                ...(reasoningEffort && reasoningEffort !== 'none' && { reasoning_effort: reasoningEffort }),
             };
         } else {
-            return new Response(JSON.stringify({ error: 'Invalid provider', code: 'server' }), {
+            return new Response(JSON.stringify({ error: `Unsupported provider: ${provider}`, code: 'server' }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' },
             });
@@ -90,22 +104,31 @@ export default async function handler(req: Request) {
             body: JSON.stringify(body),
         });
 
+        // LLM API 에러 처리 (상태 코드는 200으로 반환하되 내부 에러 코드 포함)
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
+            const errorText = await response.text();
+            let errorData;
+            try {
+                errorData = JSON.parse(errorText);
+            } catch {
+                errorData = { error: { message: errorText } };
+            }
+
             let code: 'auth' | 'rate_limit' | 'server' = 'server';
             if (response.status === 401 || response.status === 403) code = 'auth';
             if (response.status === 429) code = 'rate_limit';
 
             return new Response(JSON.stringify({
-                error: errorData.error?.message || 'LLM API error',
+                error: errorData.error?.message || errorData.message || 'LLM API error',
                 code,
+                status: response.status, // 디버깅을 위해 실제 상태 코드 포함
             }), {
-                status: 200, // Always return 200 with error code to handle on client
+                status: 200,
                 headers: { 'Content-Type': 'application/json' },
             });
         }
 
-        // Streaming support
+        // 스트리밍 응답 처리
         if (stream) {
             const encoder = new TextEncoder();
             const decoder = new TextDecoder();
@@ -120,7 +143,15 @@ export default async function handler(req: Request) {
 
                     let buffer = '';
                     while (true) {
-                        const { done, value } = await reader.read();
+                        let result;
+                        try {
+                            result = await reader.read();
+                        } catch (e) {
+                            controller.error(e);
+                            break;
+                        }
+
+                        const { done, value } = result;
                         if (done) break;
 
                         buffer += decoder.decode(value, { stream: true });
@@ -128,25 +159,28 @@ export default async function handler(req: Request) {
                         buffer = lines.pop() || '';
 
                         for (const line of lines) {
-                            if (!line.trim()) continue;
+                            const trimmedLine = line.trim();
+                            if (!trimmedLine) continue;
 
-                            // Handle Anthropic stream
                             if (provider === 'anthropic') {
-                                if (line.startsWith('event:')) continue;
-                                if (line.startsWith('data:')) {
+                                if (trimmedLine.startsWith('data:')) {
                                     try {
-                                        const data = JSON.parse(line.slice(5));
+                                        const jsonStr = trimmedLine.replace(/^data:\s*/, '');
+                                        const data = JSON.parse(jsonStr);
                                         if (data.type === 'content_block_delta') {
                                             const text = data.delta?.text || '';
-                                            if (text) controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`));
+                                            if (text) {
+                                                const normalized = { choices: [{ delta: { content: text } }] };
+                                                controller.enqueue(encoder.encode(`data: ${JSON.stringify(normalized)}\n\n`));
+                                            }
                                         } else if (data.type === 'message_stop') {
                                             controller.enqueue(encoder.encode('data: [DONE]\n\n'));
                                         }
-                                    } catch (e) { /* ignore parse error */ }
+                                    } catch (e) { /* ignore */ }
                                 }
                             } else {
-                                // Handle OpenAI/Grok/Compatible stream (already in standard format)
-                                controller.enqueue(encoder.encode(`${line}\n\n`));
+                                // OpenAI/Grok/Compatible 스트림 그대로 전달
+                                controller.enqueue(encoder.encode(`${trimmedLine}\n\n`));
                             }
                         }
                     }
@@ -163,7 +197,7 @@ export default async function handler(req: Request) {
             });
         }
 
-        // Non-streaming response
+        // 일반 응답 처리
         const data = await response.json();
         let content: string;
         if (provider === 'anthropic') {
@@ -179,7 +213,7 @@ export default async function handler(req: Request) {
 
     } catch (error) {
         return new Response(JSON.stringify({
-            error: error instanceof Error ? error.message : 'Unknown error',
+            error: error instanceof Error ? error.message : 'Unknown internal error',
             code: 'server',
         }), {
             status: 200,

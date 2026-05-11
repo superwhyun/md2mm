@@ -2,10 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { mindMapToMarkdown } from '../toMarkdown.js';
 import type { MindMapData, MindMapNode } from '../../../types/index.js';
 
-function makeData(topic: string, children?: MindMapNode[], callouts: Record<string, { nodeId: string; text: string; updatedAt: number }> = {}): MindMapData {
+function makeData(topic: string, children?: MindMapNode[]): MindMapData {
     return {
         nodeData: { id: 'root', topic, children },
-        callouts,
     };
 }
 
@@ -51,24 +50,6 @@ describe('mindMapToMarkdown', () => {
         expect(result).toContain('    - c3');
     });
 
-    it('callout이 있는 노드는 해당 노드 들여쓰기에 맞게 > 📝 텍스트로 출력된다', () => {
-        const data = makeData('주제', [
-            makeNode('n1', '하위 주제 1')
-        ], {
-            root: { nodeId: 'root', text: '이 노드는 중요합니다', updatedAt: 0 },
-            n1: { nodeId: 'n1', text: '하위에 대한 메모', updatedAt: 0 }
-        });
-        const result = mindMapToMarkdown(data);
-        expect(result).toContain('> 📝 이 노드는 중요합니다');
-        expect(result).toContain('  > 📝 하위에 대한 메모');
-    });
-
-    it('callout이 없는 노드는 blockquote 없이 출력된다', () => {
-        const data = makeData('주제');
-        const result = mindMapToMarkdown(data);
-        expect(result).not.toContain('>');
-    });
-
     it('children이 없는 노드도 정상 출력된다', () => {
         const data = makeData('주제');
         const result = mindMapToMarkdown(data);
@@ -99,11 +80,5 @@ describe('mindMapToMarkdown', () => {
         const data = makeData('test@#$');
         const result = mindMapToMarkdown(data);
         expect(result).toContain('test@#$');
-    });
-
-    it('callouts가 빈 객체이면 blockquote 없이 출력된다', () => {
-        const data = makeData('주제', undefined, {});
-        const result = mindMapToMarkdown(data);
-        expect(result).not.toContain('>');
     });
 });

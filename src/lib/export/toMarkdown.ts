@@ -5,7 +5,6 @@ import type { MindMapData, MindMapNode } from '../../types/index.js';
  * root → ## 제목
  * depth 1 이상 → - 항목
  * 들여쓰기: depth당 2칸 공백 (depth 1은 0칸, depth 2는 2칸...)
- * callout → 해당 노드 바로 아래 > 📝 {text}
  */
 export function mindMapToMarkdown(data: MindMapData): string {
     const lines: string[] = [];
@@ -17,15 +16,6 @@ export function mindMapToMarkdown(data: MindMapData): string {
         } else {
             const indent = '  '.repeat(depth - 1);
             lines.push(`${indent}- ${node.topic}`);
-        }
-
-        const callout = data.callouts[node.id];
-        if (callout) {
-            const indent = depth === 0 ? '' : '  '.repeat(depth);
-            lines.push(`${indent}> 📝 ${callout.text}`);
-            if (depth === 0) {
-                lines.push('');
-            }
         }
 
         if (node.children && node.children.length > 0) {

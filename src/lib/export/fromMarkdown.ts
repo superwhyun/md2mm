@@ -1,4 +1,4 @@
-import type { MindMapData, MindMapNode, Callout } from '../../types/index.js';
+import type { MindMapData, MindMapNode } from '../../types/index.js';
 
 /**
  * 마크다운 텍스트를 파싱하여 MindMapData로 변환합니다.
@@ -7,7 +7,7 @@ import type { MindMapData, MindMapNode, Callout } from '../../types/index.js';
 export function markdownToMindMap(markdown: string): MindMapData {
     const lines = markdown.split('\n');
     let rootNode: MindMapNode | null = null;
-    const callouts: Record<string, Callout> = {};
+
     const nodeStack: { node: MindMapNode; depth: number }[] = [];
 
     // Helper to generate a unique ID
@@ -36,21 +36,6 @@ export function markdownToMindMap(markdown: string): MindMapData {
             // "## " 가 없으면 Error
             // 주석이나 앞의 빈 줄은 무시되지만, 첫 번째 의미 있는 줄이 ## 이 아니면 에러.
             throw new Error('올바른 마인드맵 Markdown 형식이 아닙니다.');
-        }
-
-        // 2. Callout parsing
-        // 들여쓰기된 blockquote 형태 (e.g. `  > 📝 메모` or `> 📝 메모`)
-        const calloutMatch = line.match(/^(\s*)>\s*📝\s*(.*)$/);
-        if (calloutMatch) {
-            if (nodeStack.length === 0) continue;
-            // 가장 최근에 파싱된 노드의 Callout으로 등록
-            const lastNode = nodeStack[nodeStack.length - 1].node;
-            callouts[lastNode.id] = {
-                nodeId: lastNode.id,
-                text: calloutMatch[2].trim(),
-                updatedAt: Date.now()
-            };
-            continue;
         }
 
         // 3. Bullet parsing (depth)
@@ -94,7 +79,6 @@ export function markdownToMindMap(markdown: string): MindMapData {
     }
 
     return {
-        nodeData: rootNode,
-        callouts
+        nodeData: rootNode
     };
 }
