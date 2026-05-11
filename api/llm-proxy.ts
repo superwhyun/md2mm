@@ -146,8 +146,8 @@ export default async function handler(req: Request) {
                         let result;
                         try {
                             result = await reader.read();
-                        } catch (e) {
-                            controller.error(e);
+                        } catch {
+                            controller.error(new Error('Read error'));
                             break;
                         }
 
@@ -176,7 +176,7 @@ export default async function handler(req: Request) {
                                         } else if (data.type === 'message_stop') {
                                             controller.enqueue(encoder.encode('data: [DONE]\n\n'));
                                         }
-                                    } catch (e) { /* ignore */ }
+                                    } catch { /* ignore */ }
                                 }
                             } else {
                                 // OpenAI/Grok/Compatible 스트림 그대로 전달

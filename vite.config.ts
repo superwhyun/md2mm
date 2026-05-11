@@ -133,7 +133,7 @@ function apiProxyMiddleware() {
                             }
                             res.writeHead(200, { 'Content-Type': 'application/json' })
                             res.end(JSON.stringify({ content }))
-                        } catch (err) {
+                        } catch {
                             res.writeHead(200, { 'Content-Type': 'application/json' })
                             res.end(JSON.stringify({ error: 'Network error', code: 'network' }))
                         }

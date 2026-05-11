@@ -1,0 +1,28 @@
+
+> llm-mindmap@0.0.0 lint
+> eslint .
+
+
+/Users/whyun/workspace/DOCS/harness_framework/projects/llm-mindmap/api/llm-proxy.ts
+  179:46  error  'e' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/whyun/workspace/DOCS/harness_framework/projects/llm-mindmap/src/components/export/ExportMenu.tsx
+  86:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/whyun/workspace/DOCS/harness_framework/projects/llm-mindmap/src/components/layout/RightPanel.tsx
+  1:18  error  'useState' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/whyun/workspace/DOCS/harness_framework/projects/llm-mindmap/src/components/mindmap/MindMapCanvas.tsx
+    1:29  error    'useState' is defined but never used                                                                                                                                                    @typescript-eslint/no-unused-vars
+    1:39  error    'useCallback' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+   21:36  error    Unexpected any. Specify a different type                                                                                                                                                @typescript-eslint/no-explicit-any
+   22:25  error    'addChildNode' is assigned a value but never used                                                                                                                                       @typescript-eslint/no-unused-vars
+   33:8   warning  React Hook useEffect has a missing dependency: 'mindRef'. Either include it or remove the dependency array                                                                              react-hooks/exhaustive-deps
+  106:8   warning  React Hook useEffect has missing dependencies: 'data', 'deleteNode', 'mindRef', 'setIsDirty', 'syncAddChildNode', and 'updateNode'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  125:8   warning  React Hook useEffect has a missing dependency: 'mindRef'. Either include it or remove the dependency array                                                                              react-hooks/exhaustive-deps
+
+/Users/whyun/workspace/DOCS/harness_framework/projects/llm-mindmap/src/components/mindmap/MindMapSearch.tsx
+  68:8  warning  React Hook useEffect has a missing dependency: 'handleClose'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 11 problems (7 errors, 4 warnings)
+

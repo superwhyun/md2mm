@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import MindElixir from 'mind-elixir';
 import { useStore } from '../../store/index.js';
 import { MindMapCanvas } from '../mindmap/MindMapCanvas.js';

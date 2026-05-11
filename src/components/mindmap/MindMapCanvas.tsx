@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 import MindElixir from 'mind-elixir';
 import type { MindMapData } from '../../types/index.js';
 import { toMindElixirFull } from '../../lib/mindmap/transform.js';
@@ -18,8 +18,8 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
     const selectedNodeRef = useRef<{ id: string; topic: string } | null>(null);
     // mind-elixir 네이티브 조작으로 store를 동기화할 때 refresh를 건너뛰기 위한 플래그
     const skipRefreshRef = useRef(false);
-    const prevNodeDataRef = useRef<any>(null);
-    const { updateNode, addChildNode, deleteNode, setIsDirty, syncAddChildNode } = useStore();
+    const prevNodeDataRef = useRef<MindMapData['nodeData'] | null>(null);
+    const { updateNode, deleteNode, setIsDirty, syncAddChildNode } = useStore();
 
     // mind-elixir 인스턴스에 접근할 수 있도록 ref 설정
     useEffect(() => {

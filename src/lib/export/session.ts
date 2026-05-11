@@ -50,7 +50,7 @@ export function importSession(json: string): SessionData {
     try {
         const parsed = JSON.parse(json);
         return SessionDataSchema.parse(parsed);
-    } catch (error) {
+    } catch {
         throw new Error('올바른 세션 파일이 아닙니다.');
     }
 }

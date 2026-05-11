@@ -83,8 +83,8 @@ export function ExportMenu({ isOpen, onClose }: ExportMenuProps) {
 
                 toast.success('마인드맵을 불러왔습니다.');
                 onClose();
-            } catch (err: any) {
-                toast.error(err.message || '올바른 마인드맵 Markdown 형식이 아닙니다.');
+            } catch (err) {
+                toast.error(err instanceof Error ? err.message : '올바른 마인드맵 Markdown 형식이 아닙니다.');
             }
         };
         reader.readAsText(file);
