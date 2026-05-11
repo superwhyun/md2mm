@@ -72,7 +72,7 @@ export function LeftPanel() {
                     >
                         <option value="2">1단계</option>
                         <option value="3">2단계</option>
-                        <option value="4">3단계</option>
+                        <option value="4">3단계 (기본)</option>
                         <option value="5">4단계</option>
                     </select>
                     <span className="text-zinc-400">(제목 제외)</span>
