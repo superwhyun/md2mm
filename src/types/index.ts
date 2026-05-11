@@ -63,3 +63,8 @@ export type MindMapHistory = {
     present: MindMapData;
     future: MindMapHistoryItem[];
 };
+
+export type NodeEmbedding = {
+    nodeId: string;
+    vector: number[];
+};

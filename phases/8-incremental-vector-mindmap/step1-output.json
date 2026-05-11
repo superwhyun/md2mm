@@ -1,0 +1,34 @@
+{
+    "step": 1,
+    "name": "storage-layer",
+    "status": "completed",
+    "summary": "IndexedDB 레이어 구축: mindmap / embeddings object store 2개, 네이티브 API 기반 Promise 래퍼. fake-indexeddb로 단위 테스트 12건 통과.",
+    "completed_work": [
+        "npm install -D fake-indexeddb",
+        "src/types/index.ts: NodeEmbedding 타입 추가",
+        "src/lib/db.ts: IndexedDB 네이티브 API 기반 저수준 래퍼 생성 (DB: llm-mindmap-db, v1, stores: mindmap/embeddings)",
+        "src/lib/__tests__/db.test.ts: mindmap 왕복, embedding 왕복, batch, clearAll 등 단위 테스트 12건"
+    ],
+    "files_changed": [
+        "package.json (fake-indexeddb 추가)",
+        "src/types/index.ts (NodeEmbedding 타입)",
+        "src/lib/db.ts (신규)",
+        "src/lib/__tests__/db.test.ts (신규)"
+    ],
+    "decisions": [
+        "IndexedDB 네이티브 API만 사용 (idb 등 외부 라이브러리 미사용)",
+        "mindmap store 키는 'current' 고정 (단일 마인드맵)",
+        "embeddings store 키는 nodeId",
+        "saveEmbeddingsBatch는 단일 트랜잭션으로 모든 임베딩 처리"
+    ],
+    "verification": {
+        "build": "npm run build - 통과 (0 errors)",
+        "test": "npm test - 10 test files, 95 tests all passed (db.test.ts 12건 포함)"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "step2 (embedding-service): OpenAI 임베딩 API + local Transformers.js fallback 서비스 구현"
+    ],
+    "blockers": [],
+    "resume_hint": "step1 완료. step2 embedding-service 진행 시 src/lib/db.ts의 saveEmbedding/loadAllEmbeddings 함수를 하부 저장소로 사용."
+}
