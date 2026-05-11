@@ -16,9 +16,6 @@ const generateId = () => Math.random().toString(36).substring(2, 15);
 
 const defaultSettings: AppSettings = {
     defaultProviderId: null,
-    synthesisLanguage: 'ko',
-    synthesisDepth: 'medium',
-    customPrompt: '',
     strongModelId: null,
     lightModelId: null,
     embeddingMode: 'auto',
@@ -41,7 +38,6 @@ export const createProviderSlice: StateCreator<ProviderSlice> = (set, get) => ({
         set({ providers: updated });
         storageSet(STORAGE_KEYS.PROVIDERS, updated);
 
-        // 첫 번째 Provider면 기본값으로 설정
         if (updated.length === 1) {
             get().setDefaultProvider(newProvider.id);
         }
@@ -60,7 +56,6 @@ export const createProviderSlice: StateCreator<ProviderSlice> = (set, get) => ({
         set({ providers: updated });
         storageSet(STORAGE_KEYS.PROVIDERS, updated);
 
-        // 삭제된게 기본 Provider면 null로 설정
         if (get().settings.defaultProviderId === id) {
             get().setDefaultProvider(null);
         }

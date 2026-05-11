@@ -1,0 +1,59 @@
+{
+    "step": 3,
+    "name": "input-simplification",
+    "status": "completed",
+    "summary": "입력 패널 단순화: 다중 입력 목록/합성 설정 제거, 단일 텍스트 입력으로 전환. types/store/components에서 구형 타입/슬라이스/컴포넌트 제거.",
+    "completed_work": [
+        "src/types/index.ts: LLMInput, SynthesisLanguage, SynthesisDepth, SynthesisStatus, SynthesisState 타입 제거, AppSettings에서 synthesisLanguage/synthesisDepth/customPrompt 제거",
+        "src/store/inputSlice.ts: 단일 inputText 상태로 단순화",
+        "src/store/synthesisSlice.ts: 파일 삭제",
+        "src/store/providerSlice.ts: defaultSettings에서 synthesisLanguage/synthesisDepth/customPrompt 제거",
+        "src/store/index.ts: synthesisSlice 연결 제거, Store 타입 단순화",
+        "src/components/input-panel/InputList.tsx, InputItem.tsx, SynthesisConfig.tsx: 파일 삭제",
+        "src/components/input-panel/PasteArea.tsx: 단일 입력용 props 인터페이스로 수정",
+        "src/components/layout/LeftPanel.tsx: PasteArea만 렌더링, 제출 버튼 포함",
+        "src/components/layout/Header.tsx: RawDataModal 제거 (synthesisSlice 의존성)",
+        "src/components/layout/RightPanel.tsx: synthesisSlice 의존성 제거, 단순화",
+        "src/components/mindmap/StreamingOverlay.tsx: no-op으로 전환 (step4에서 복원)",
+        "src/components/ui/ErrorBanner.tsx: SynthesisError 타입 인라인 정의",
+        "src/components/export/ExportMenu.tsx: inputs 참조 제거",
+        "src/hooks/useExportShortcuts.ts: inputs 참조 제거",
+        "src/lib/export/session.ts: LLMInput 의존성 제거",
+        "src/lib/export/__tests__/session.test.ts: 새 API에 맞춰 업데이트",
+        "src/lib/llm/prompt.ts: 스텁으로 전환 (step4에서 재작성)",
+        "src/lib/llm/__tests__/prompt.test.ts: 파일 삭제 (step4에서 재작성)",
+        "src/lib/embedding/__tests__/embeddingService.test.ts: AppSettings에서 구형 필드 제거"
+    ],
+    "files_changed": [
+        "src/types/index.ts",
+        "src/store/inputSlice.ts, synthesisSlice.ts(삭제), providerSlice.ts, index.ts",
+        "src/components/input-panel/PasteArea.tsx, InputList.tsx(삭제), InputItem.tsx(삭제), SynthesisConfig.tsx(삭제)",
+        "src/components/layout/LeftPanel.tsx, Header.tsx, RightPanel.tsx",
+        "src/components/mindmap/StreamingOverlay.tsx",
+        "src/components/ui/ErrorBanner.tsx",
+        "src/components/export/ExportMenu.tsx",
+        "src/hooks/useExportShortcuts.ts",
+        "src/lib/export/session.ts, __tests__/session.test.ts",
+        "src/lib/llm/prompt.ts, __tests__/prompt.test.ts(삭제)",
+        "src/lib/embedding/__tests__/embeddingService.test.ts"
+    ],
+    "decisions": [
+        "StreamingOverlay, prompt.ts는 step4에서 새 플로우로 재구현 예정이므로 스텁/No-op 처리",
+        "ExportMenu에서 inputs 제거 → JSON 세션은 mindmap만 저장",
+        "ErrorBanner의 SynthesisError 타입은 파일 내에서 인라인 정의",
+        "RawDataModal(원본 데이터 보기)은 synthesisSlice 제거로 일시 비활성화"
+    ],
+    "verification": {
+        "build": "npm run build - 통과 (0 errors)",
+        "test": "npm test - 10 test files, 99 tests all passed"
+    },
+    "known_issues": [
+        "StreamingOverlay는 no-op 상태 (step4에서 복원 예정)",
+        "prompt.ts는 스텁 (step4에서 재작성 예정)"
+    ],
+    "next_actions": [
+        "step4 (initial-creation-flow): 단일 텍스트 입력 → 초기 마인드맵 생성 + IndexedDB 연동"
+    ],
+    "blockers": [],
+    "resume_hint": "step3 완료. step4는 inputText를 읽어 LLM으로 마인드맵 생성 후 IndexedDB 저장. strongModelId 기반 provider 선택, 새 prompt 작성 필요."
+}

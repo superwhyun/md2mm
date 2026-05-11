@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { MindMapData, LLMInput } from '../../types/index.js';
+import type { MindMapData } from '../../types/index.js';
 
 const MindMapNodeSchema: z.ZodType<{ id: string; topic: string; children?: unknown[] }> = z.lazy(() =>
     z.object({
@@ -13,19 +13,10 @@ const MindMapDataSchema = z.object({
     nodeData: MindMapNodeSchema,
 });
 
-const LLMInputSchema = z.object({
-    id: z.string(),
-    label: z.string(),
-    content: z.string(),
-    createdAt: z.number(),
-    collapsed: z.boolean(),
-});
-
 const SessionDataSchema = z.object({
     version: z.literal('1.0'),
     exportedAt: z.number(),
     mindmap: MindMapDataSchema,
-    inputs: z.array(LLMInputSchema),
 });
 
 export type SessionData = z.infer<typeof SessionDataSchema>;
@@ -33,12 +24,11 @@ export type SessionData = z.infer<typeof SessionDataSchema>;
 /**
  * 세션 데이터를 JSON 문자열로 직렬화
  */
-export function exportSession(mindmap: MindMapData, inputs: LLMInput[]): string {
+export function exportSession(mindmap: MindMapData): string {
     const session: SessionData = {
         version: '1.0',
         exportedAt: Date.now(),
         mindmap,
-        inputs,
     };
     return JSON.stringify(session, null, 2);
 }

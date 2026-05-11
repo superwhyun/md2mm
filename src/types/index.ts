@@ -10,14 +10,6 @@ export type LLMProvider = {
     reasoningEffort?: 'none' | 'low' | 'medium' | 'high';
 };
 
-export type LLMInput = {
-    id: string;
-    label: string;
-    content: string;
-    createdAt: number;
-    collapsed: boolean;
-};
-
 export type MindMapNode = {
     id: string;
     topic: string;
@@ -28,14 +20,8 @@ export type MindMapData = {
     nodeData: MindMapNode;
 };
 
-export type SynthesisLanguage = 'ko' | 'en' | 'auto';
-export type SynthesisDepth = 'shallow' | 'medium' | 'deep';
-
 export type AppSettings = {
     defaultProviderId: string | null;
-    synthesisLanguage: SynthesisLanguage;
-    synthesisDepth: SynthesisDepth;
-    customPrompt?: string;
     strongModelId: string | null;
     lightModelId: string | null;
     embeddingMode: 'auto' | 'openai' | 'local';
@@ -43,14 +29,6 @@ export type AppSettings = {
     embeddingModel: string;
     similarityMergeThreshold: number;
     similarityAttachThreshold: number;
-};
-
-export type SynthesisStatus = 'idle' | 'loading' | 'success' | 'error';
-
-export type SynthesisState = {
-    status: SynthesisStatus;
-    error: string | null;
-    lastResult: MindMapData | null;
 };
 
 export type MindMapHistoryItem = {

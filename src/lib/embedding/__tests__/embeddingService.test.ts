@@ -89,9 +89,6 @@ describe('findMostSimilar', () => {
 describe('embedText with mocked fetch', () => {
     const mockSettings: AppSettings = {
         defaultProviderId: null,
-        synthesisLanguage: 'ko',
-        synthesisDepth: 'medium',
-        customPrompt: '',
         strongModelId: null,
         lightModelId: null,
         embeddingMode: 'openai',
@@ -151,9 +148,6 @@ describe('embedText with mocked fetch', () => {
 describe('embedBatch', () => {
     const mockSettings: AppSettings = {
         defaultProviderId: null,
-        synthesisLanguage: 'ko',
-        synthesisDepth: 'medium',
-        customPrompt: '',
         strongModelId: null,
         lightModelId: null,
         embeddingMode: 'openai',

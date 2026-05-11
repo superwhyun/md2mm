@@ -1,5 +1,11 @@
 import { X, Warning, ArrowCounterClockwise } from '@phosphor-icons/react';
-import type { SynthesisError } from '../../store/synthesisSlice.js';
+import type { LLMError } from '../../lib/llm/errors.js';
+
+export interface SynthesisError {
+    message: string;
+    code: LLMError['code'];
+    retryAfter?: number;
+}
 
 interface ErrorBannerProps {
     error: SynthesisError;
@@ -34,8 +40,8 @@ export function ErrorBanner({
     return (
         <div
             className={`p-3 rounded-xl border ${isRateLimit
-                    ? 'bg-amber-50/50 border-amber-200/50'
-                    : 'bg-red-50/50 border-red-200/50'
+                ? 'bg-amber-50/50 border-amber-200/50'
+                : 'bg-red-50/50 border-red-200/50'
                 }`}
         >
             <div className="flex items-start gap-2">
@@ -48,7 +54,6 @@ export function ErrorBanner({
                         {error.message}
                     </p>
 
-                    {/* Retry button or countdown */}
                     {isRateLimit && countdown !== undefined && countdown !== null ? (
                         <p className="mt-1 text-xs text-amber-600">
                             {countdown}초 후 재시도 가능

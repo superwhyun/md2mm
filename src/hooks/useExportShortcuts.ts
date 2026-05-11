@@ -5,11 +5,10 @@ import { exportSession } from '../lib/export/session.js';
 import { downloadText } from '../lib/export/download.js';
 
 export function useExportShortcuts(): void {
-    const { data, inputs } = useStore();
+    const { data } = useStore();
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            // 입력 필드에 포커스 중일 때는 무시
             const target = e.target as HTMLElement;
             if (
                 target.tagName === 'INPUT' ||
@@ -25,14 +24,12 @@ export function useExportShortcuts(): void {
             if (!data) return;
 
             if (mod) {
-                // Cmd+S / Ctrl+S → JSON 저장
                 if (e.key === 's' && !e.shiftKey) {
                     e.preventDefault();
-                    const json = exportSession(data, inputs);
+                    const json = exportSession(data);
                     const date = new Date().toISOString().split('T')[0];
                     downloadText(json, `llm-mindmap-${date}.json`, 'application/json');
                 }
-                // Cmd+Shift+E / Ctrl+Shift+E → Markdown 내보내기
                 else if (e.key === 'E' && e.shiftKey) {
                     e.preventDefault();
                     const markdown = mindMapToMarkdown(data);
@@ -44,5 +41,5 @@ export function useExportShortcuts(): void {
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [data, inputs]);
+    }, [data]);
 }

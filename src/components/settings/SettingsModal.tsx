@@ -18,14 +18,12 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     const { providers, addProvider, updateProvider, removeProvider, settings, setDefaultProvider, updateSettings } = useStore();
     const [editing, setEditing] = useState<EditingState>({ type: 'none' });
 
-    // 모달 닫힐 때 editing 상태 초기화
     useEffect(() => {
         if (!isOpen) {
             setEditing({ type: 'none' });
         }
     }, [isOpen]);
 
-    // Esc 키 핸들러
     const handleKeyDown = useCallback(
         (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
@@ -180,26 +178,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                             onCancel={() => setEditing({ type: 'none' })}
                         />
                     )}
-
-                    <div className="pt-4 mt-4 border-t border-zinc-200/50">
-                        <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-3">
-                            추가 프롬프트 설정
-                        </h3>
-                        <div className="space-y-2">
-                            <label className="block text-sm font-medium text-zinc-700">
-                                사용자 정의 지시사항
-                            </label>
-                            <textarea
-                                value={settings.customPrompt || ''}
-                                onChange={(e) => updateSettings({ customPrompt: e.target.value })}
-                                placeholder="LLM에 전달할 추가 지시사항을 입력하세요..."
-                                className="w-full h-24 px-3 py-2 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                            />
-                            <p className="text-xs text-zinc-500">
-                                입력된 내용은 마인드맵 취합 시 시스템 프롬프트 끝에 추가됩니다.
-                            </p>
-                        </div>
-                    </div>
 
                     {/* Strong LLM Section */}
                     <div className="pt-4 mt-4 border-t border-zinc-200/50">
