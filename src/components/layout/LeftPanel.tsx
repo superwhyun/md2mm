@@ -4,6 +4,7 @@ import { PasteArea } from '../input-panel/PasteArea.js';
 import { useStore } from '../../store/index.js';
 import { useSubmitHandler } from '../../hooks/useSubmitHandler.js';
 import { clearAll } from '../../lib/db.js';
+import { countPendingNodes } from '../../store/mindmapSlice.js';
 import { toast } from '../../lib/toast.js';
 
 export function LeftPanel() {
@@ -12,17 +13,18 @@ export function LeftPanel() {
     const [mindmapExists, setMindmapExists] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
-    // 앱 시작 시 IndexedDB 마인드맵 존재 여부 확인
     useEffect(() => {
         hasExistingMindmap().then(setMindmapExists);
     }, [hasExistingMindmap, data]);
 
+    const pendingCount = data ? countPendingNodes(data) : 0;
+    const isBlocked = pendingCount > 0;
+
     const onSubmit = async () => {
-        if (submitting) return;
+        if (submitting || isBlocked) return;
         setSubmitting(true);
         try {
             await handleSubmit();
-            // 제출 후 상태 갱신
             hasExistingMindmap().then(setMindmapExists);
         } finally {
             setSubmitting(false);
@@ -49,15 +51,16 @@ export function LeftPanel() {
                 value={inputText}
                 onChange={setInputText}
                 onSubmit={onSubmit}
-                disabled={submitting}
-                placeholder={mindmapExists
-                    ? '추가할 텍스트를 입력하세요...'
-                    : '텍스트를 입력하고 제출하면 마인드맵이 생성됩니다...'
+                disabled={submitting || isBlocked}
+                placeholder={isBlocked
+                    ? '먼저 대기 중인 변경사항을 확정 또는 취소하세요...'
+                    : mindmapExists
+                        ? '추가할 텍스트를 입력하세요...'
+                        : '텍스트를 입력하고 제출하면 마인드맵이 생성됩니다...'
                 }
-                buttonText={buttonText}
+                buttonText={isBlocked ? '대기 중...' : buttonText}
             />
 
-            {/* 초기화 버튼 */}
             {mindmapExists && (
                 <div className="p-4 border-t border-zinc-200/50">
                     <button

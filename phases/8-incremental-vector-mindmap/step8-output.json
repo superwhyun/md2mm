@@ -1,0 +1,5 @@
+{
+    "step": 8,
+    "name": "confirm-bar",
+    "summary": "ConfirmBar 컴포넌트 구현, confirmPendingNodes/removePendingNodes 액션 추가, pending 시 입력 차단, RightPanel에 ConfirmBar 마운트."
+}

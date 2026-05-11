@@ -40,17 +40,17 @@
     {
       "step": 7,
       "name": "pending-visual",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 8,
       "name": "confirm-bar",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 9,
       "name": "merge-logic",
-      "status": "pending"
+      "status": "completed"
     }
   ]
 }

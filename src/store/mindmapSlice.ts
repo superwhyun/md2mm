@@ -20,6 +20,23 @@ export interface MindmapSlice {
     reset: () => void;
     _pushUndo: (snapshot: MindMapNode) => void;
     addPendingSubtree: (parentId: string, subtree: MindMapNode) => void;
+    confirmPendingNodes: () => void;
+    removePendingNodes: () => void;
+    mergeNodeInto: (targetNodeId: string, mergedTopic: string, additionalChildren: MindMapNode[]) => void;
+}
+
+export function countPendingNodes(data: MindMapData): number {
+    let count = 0;
+    function walk(node: MindMapNode) {
+        if (node.pending) count++;
+        if (node.children) {
+            for (const child of node.children) {
+                walk(child);
+            }
+        }
+    }
+    walk(data.nodeData);
+    return count;
 }
 
 const initialState = {
@@ -218,6 +235,71 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
 
         const pendingSubtree = markPending(subtree);
         const updatedNodeData = addChildToNode(data.nodeData, parentId, pendingSubtree);
+        const updatedData = { ...data, nodeData: updatedNodeData };
+        set({ data: updatedData, isDirty: true, redoStack: [] });
+        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
+    },
+
+    confirmPendingNodes: () => {
+        const { data } = get();
+        if (!data) return;
+
+        function unmarkPending(node: MindMapNode): MindMapNode {
+            const { pending: _, ...rest } = node;
+            return {
+                ...rest,
+                children: (node.children || []).map(unmarkPending),
+            };
+        }
+
+        const updatedNodeData = unmarkPending(data.nodeData);
+        const updatedData = { ...data, nodeData: updatedNodeData };
+        set({ data: updatedData, isDirty: false });
+        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
+    },
+
+    removePendingNodes: () => {
+        const { data } = get();
+        if (!data) return;
+
+        function removePending(node: MindMapNode): MindMapNode | null {
+            const cleanChildren = (node.children || [])
+                .map(removePending)
+                .filter((c): c is MindMapNode => c !== null);
+            if (node.pending) return null;
+            return { ...node, children: cleanChildren.length > 0 ? cleanChildren : undefined };
+        }
+
+        const updatedNodeData = removePending(data.nodeData);
+        if (!updatedNodeData) return;
+        const updatedData = { ...data, nodeData: updatedNodeData };
+        set({ data: updatedData, isDirty: true, redoStack: [] });
+        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
+    },
+
+    mergeNodeInto: (targetNodeId: string, mergedTopic: string, additionalChildren: MindMapNode[]) => {
+        const { data, _pushUndo } = get();
+        if (!data) return;
+
+        _pushUndo(data.nodeData);
+
+        // 기존 노드 topic 교체 + children 추가, pending 상태로
+        function markPending(node: MindMapNode): MindMapNode {
+            return {
+                ...node,
+                pending: true,
+                children: (node.children || []).map(markPending),
+            };
+        }
+
+        const pendingChildren = additionalChildren.map(markPending);
+
+        let updatedNodeData = updateNodeInTree(data.nodeData, targetNodeId, { topic: mergedTopic });
+        updatedNodeData = {
+            ...updatedNodeData,
+            children: [...(updatedNodeData.children || []), ...pendingChildren],
+        };
+
         const updatedData = { ...data, nodeData: updatedNodeData };
         set({ data: updatedData, isDirty: true, redoStack: [] });
         storageSet(STORAGE_KEYS.MINDMAP, updatedData);

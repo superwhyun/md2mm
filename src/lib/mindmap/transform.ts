@@ -6,6 +6,7 @@ interface MindElixirNode {
     topic: string;
     children?: MindElixirNode[];
     expanded?: boolean;
+    style?: { background?: string; border?: string };
 }
 
 interface MindElixirData {
@@ -22,12 +23,22 @@ export function toMindElixirData(node: MindMapNode): MindElixirData {
 }
 
 function convertNode(node: MindMapNode): MindElixirNode {
-    return {
+    const base: MindElixirNode = {
         id: node.id,
         topic: node.topic,
         children: node.children?.map(convertNode),
-        expanded: true, // 기본적으로 펼쳐진 상태
+        expanded: true,
     };
+
+    // pending 노드에 amber dashed 스타일 적용
+    if (node.pending) {
+        base.style = {
+            background: 'rgba(245, 158, 11, 0.08)',
+            border: '2px dashed #f59e0b',
+        };
+    }
+
+    return base;
 }
 
 /**

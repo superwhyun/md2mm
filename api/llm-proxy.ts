@@ -98,6 +98,7 @@ export default async function handler(req: Request) {
             });
         }
 
+        console.log(`[LLM Proxy] Fetching: ${targetUrl}`);
         const response = await fetch(targetUrl, {
             method: 'POST',
             headers,

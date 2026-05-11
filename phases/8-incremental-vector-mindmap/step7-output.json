@@ -1,0 +1,9 @@
+{
+    "step": 7,
+    "name": "pending-visual",
+    "summary": "pending 노드 시각화: transform.ts에서 MindElixir 노드에 amber dashed 스타일 전달, CSS 추가, countPendingNodes 함수 구현.",
+    "verification": {
+        "build": "통과",
+        "test": "13 files, 115 tests"
+    }
+}

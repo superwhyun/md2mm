@@ -64,6 +64,7 @@ function apiProxyMiddleware() {
                         }
 
                         try {
+                            console.log(`Proxying request to: ${targetUrl}`)
                             const response = await fetch(targetUrl, {
                                 method: 'POST',
                                 headers,

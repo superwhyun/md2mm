@@ -52,7 +52,7 @@
     {
       "dir": "8-incremental-vector-mindmap",
       "name": "incremental-vector-mindmap",
-      "status": "pending",
+      "status": "completed",
       "description": "증분 벡터 마인드맵: 단일 입력 생성 + 추가 입력 시 임베딩 유사도 기반 서브트리 배치 + pending 확정 UX + 노드 병합"
     }
   ]

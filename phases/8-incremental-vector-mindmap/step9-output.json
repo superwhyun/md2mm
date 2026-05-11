@@ -1,0 +1,5 @@
+{
+    "step": 9,
+    "name": "merge-logic",
+    "summary": "nodeMerger 구현 (LLM 기반 두 노드 텍스트 병합), mergeNodeInto 액션, nodeMerger 테스트 3건 추가."
+}

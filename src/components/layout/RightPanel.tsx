@@ -1,11 +1,15 @@
-import { useRef } from 'react';
+import { useRef, useCallback } from 'react';
 import MindElixir from 'mind-elixir';
 import { useStore } from '../../store/index.js';
 import { MindMapCanvas } from '../mindmap/MindMapCanvas.js';
 import { MindMapControls } from '../mindmap/MindMapControls.js';
 import { MindMapSearch } from '../mindmap/MindMapSearch.js';
 import { EmptyState } from '../ui/EmptyState.js';
+import { ConfirmBar } from '../mindmap/ConfirmBar.js';
 import { useUndoRedoShortcut } from '../../hooks/useUndoRedoShortcut.js';
+import { countPendingNodes } from '../../store/mindmapSlice.js';
+import { saveMindmap } from '../../lib/db.js';
+import { toast } from '../../lib/toast.js';
 
 export function RightPanel() {
     const {
@@ -13,26 +17,58 @@ export function RightPanel() {
         undo,
         redo,
         undoStack,
-        redoStack
+        redoStack,
+        confirmPendingNodes,
+        removePendingNodes,
+        inputText,
+        settings,
+        providers,
     } = useStore();
 
     const mindRef = useRef<InstanceType<typeof MindElixir> | null>(null);
 
-    // Undo/Redo 키보드 단축키
     useUndoRedoShortcut({
         onUndo: undo,
         onRedo: redo,
         enabled: !!data,
     });
 
-    // 마인드맵 데이터가 있을 때
+    const pendingCount = data ? countPendingNodes(data) : 0;
+
+    const handleConfirm = useCallback(async () => {
+        confirmPendingNodes();
+        const state = useStore.getState();
+        if (state.data) {
+            await saveMindmap(state.data);
+        }
+        toast.success('변경사항이 확정되었습니다.');
+    }, [confirmPendingNodes]);
+
+    const handleRetry = useCallback(async () => {
+        removePendingNodes();
+        // Strong LLM으로 재시도
+        const strongProviderId = settings.strongModelId || settings.defaultProviderId;
+        const provider = providers.find((p) => p.id === strongProviderId);
+        if (!provider) {
+            toast.error('Provider를 설정해주세요.');
+            return;
+        }
+        try {
+            const { buildSubtree } = await import('../../lib/mindmap/subtreeBuilder.js');
+            const { placeSubtree } = await import('../../lib/mindmap/nodePlacer.js');
+            const subtree = await buildSubtree(inputText, provider);
+            const placement = await placeSubtree(subtree, settings);
+            useStore.getState().addPendingSubtree(placement.targetNodeId, subtree);
+            toast.success('서브트리가 다시 생성되었습니다.');
+        } catch (error) {
+            toast.error('재시도 실패');
+        }
+    }, [removePendingNodes, settings, providers, inputText]);
+
     if (data) {
         return (
             <div className="relative w-full h-full">
-                <MindMapCanvas
-                    data={data}
-                    mindRef={mindRef}
-                />
+                <MindMapCanvas data={data} mindRef={mindRef} />
                 <MindMapControls
                     mindRef={mindRef}
                     canUndo={undoStack.length > 0}
@@ -41,11 +77,15 @@ export function RightPanel() {
                     onRedo={redo}
                 />
                 <MindMapSearch mindRef={mindRef} />
+                <ConfirmBar
+                    pendingCount={pendingCount}
+                    onConfirm={handleConfirm}
+                    onRetry={handleRetry}
+                />
             </div>
         );
     }
 
-    // 기본 empty state
     return (
         <div className="relative w-full h-full">
             <EmptyState

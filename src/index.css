@@ -95,3 +95,8 @@ body {
 .mind-elixir-context-menu {
     display: none !important;
 }
+
+/* Pending node styling */
+mind-elixir-node[style*="rgba(245, 158, 11)"] {
+    border-radius: 8px;
+}
