@@ -30,6 +30,7 @@ export type AppSettings = {
     embeddingModel: string;
     similarityMergeThreshold: number;
     similarityAttachThreshold: number;
+    maxDepth: number;
 };
 
 export type MindMapHistoryItem = {

@@ -40,7 +40,7 @@ export function useSubmitHandler() {
             return;
         }
 
-        const { system, user } = buildCreationPrompt(text, 'ko');
+        const { system, user } = buildCreationPrompt(text, 'ko', settings.maxDepth);
 
         try {
             let accumulated = '';
@@ -108,7 +108,6 @@ export function useSubmitHandler() {
     }, [inputText, settings, providers, addPendingSubtree, clearInputText]);
 
     const handleSubmit = useCallback(async () => {
-        // 버튼 클릭 즉시 모달 표시
         setIsStreaming(true);
         setStreamingText('');
         try {

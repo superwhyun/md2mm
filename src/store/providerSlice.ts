@@ -23,11 +23,12 @@ const defaultSettings: AppSettings = {
     embeddingModel: 'text-embedding-3-small',
     similarityMergeThreshold: 0.88,
     similarityAttachThreshold: 0.60,
+    maxDepth: 3,
 };
 
 export const createProviderSlice: StateCreator<ProviderSlice> = (set, get) => ({
     providers: storageGet<LLMProvider[]>(STORAGE_KEYS.PROVIDERS, []),
-    settings: { ...defaultSettings, ...storageGet<AppSettings>(STORAGE_KEYS.SETTINGS, defaultSettings) },
+    settings: storageGet<AppSettings>(STORAGE_KEYS.SETTINGS, defaultSettings),
 
     addProvider: (provider: Omit<LLMProvider, 'id'>) => {
         const newProvider: LLMProvider = {

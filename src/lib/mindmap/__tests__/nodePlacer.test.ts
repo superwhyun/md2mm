@@ -53,6 +53,7 @@ const mockSettings: AppSettings = {
     embeddingModel: 'text-embedding-3-small',
     similarityMergeThreshold: 0.88,
     similarityAttachThreshold: 0.60,
+    maxDepth: 3,
 };
 
 const mockSubtree: SubtreeNode = {

@@ -26,10 +26,6 @@ describe('cosineSimilarity', () => {
     it('임의의 벡터 쌍 계산', () => {
         const a = [1, 2, 3];
         const b = [4, 5, 6];
-        // dot = 1*4 + 2*5 + 3*6 = 4+10+18 = 32
-        // normA = sqrt(1+4+9) = sqrt(14) ≈ 3.7417
-        // normB = sqrt(16+25+36) = sqrt(77) ≈ 8.775
-        // cos = 32 / (3.7417 * 8.775) ≈ 32 / 32.83 ≈ 0.9746
         const result = cosineSimilarity(a, b);
         expect(result).toBeCloseTo(0.9746, 3);
     });
@@ -53,9 +49,9 @@ describe('findMostSimilar', () => {
     it('가장 유사한 nodeId 반환', () => {
         const query = [1, 0, 0];
         const candidates = new Map<string, number[]>([
-            ['node-a', [0, 1, 0]], // cos = 0
-            ['node-b', [1, 0, 0]], // cos = 1 (most similar)
-            ['node-c', [0.5, 0.1, 0]], // cos ≈ 0.98
+            ['node-a', [0, 1, 0]],
+            ['node-b', [1, 0, 0]],
+            ['node-c', [0.5, 0.1, 0]],
         ]);
 
         const result = findMostSimilar(query, candidates);
@@ -96,6 +92,7 @@ describe('embedText with mocked fetch', () => {
         embeddingModel: 'text-embedding-3-small',
         similarityMergeThreshold: 0.88,
         similarityAttachThreshold: 0.60,
+        maxDepth: 3,
     };
 
     beforeEach(() => {
@@ -129,17 +126,12 @@ describe('embedText with mocked fetch', () => {
     });
 
     it('auto 모드에서 OpenAI 실패 시 local fallback 없으면 에러 (local 미구현 환경)', async () => {
-        // auto 모드에서 embeddingApiKey가 있지만 API가 실패하고,
-        // local model이 로드되지 않은 경우는 local fallback 자체가 실패함
-        // 여기서는 API만 실패시키고, local 로드는 mocking하지 않으므로
-        // auto 모드는 local로 fallback을 시도하고 이때 모듈 로드 실패가 발생함
         const autoSettings = { ...mockSettings, embeddingMode: 'auto' as const };
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
             ok: false,
             text: () => Promise.resolve('Server Error'),
         }));
 
-        // local pipeline 로드 자체가 실패하므로 에러가 발생해야 함
         const { embedText } = await import('../embeddingService.js');
         await expect(embedText('test', autoSettings)).rejects.toThrow();
     });
@@ -155,6 +147,7 @@ describe('embedBatch', () => {
         embeddingModel: 'text-embedding-3-small',
         similarityMergeThreshold: 0.88,
         similarityAttachThreshold: 0.60,
+        maxDepth: 3,
     };
 
     beforeEach(() => {
