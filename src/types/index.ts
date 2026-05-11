@@ -36,6 +36,13 @@ export type AppSettings = {
     synthesisLanguage: SynthesisLanguage;
     synthesisDepth: SynthesisDepth;
     customPrompt?: string;
+    strongModelId: string | null;
+    lightModelId: string | null;
+    embeddingMode: 'auto' | 'openai' | 'local';
+    embeddingApiKey: string;
+    embeddingModel: string;
+    similarityMergeThreshold: number;
+    similarityAttachThreshold: number;
 };
 
 export type SynthesisStatus = 'idle' | 'loading' | 'success' | 'error';

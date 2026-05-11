@@ -1,0 +1,32 @@
+{
+    "step": 0,
+    "name": "model-settings",
+    "status": "completed",
+    "summary": "AppSettings 타입에 strongModelId, lightModelId, embeddingMode, embeddingApiKey, embeddingModel, similarityMergeThreshold, similarityAttachThreshold 필드 추가. providerSlice defaultSettings 업데이트. SettingsModal에 Strong LLM / Light LLM / Embedding 설정 UI 섹션 3개 추가.",
+    "completed_work": [
+        "src/types/index.ts: AppSettings에 7개 새 필드 추가 (strongModelId, lightModelId, embeddingMode, embeddingApiKey, embeddingModel, similarityMergeThreshold, similarityAttachThreshold)",
+        "src/store/providerSlice.ts: defaultSettings에 새 필드 기본값 추가",
+        "src/components/settings/SettingsModal.tsx: Strong LLM select, Light LLM select, Embedding 설정 섹션 (mode/API key/model/thresholds) 추가"
+    ],
+    "files_changed": [
+        "src/types/index.ts",
+        "src/store/providerSlice.ts",
+        "src/components/settings/SettingsModal.tsx"
+    ],
+    "decisions": [
+        "Strong/Light LLM은 기존 providers 목록에서 select로 선택, 미선택 시 '기본 모델 사용'",
+        "embeddingMode가 'local'이면 embeddingApiKey 입력 필드 비활성화",
+        "similarityMergeThreshold 기본값 0.88, similarityAttachThreshold 기본값 0.60",
+        "SynthesisLanguage, SynthesisDepth 타입은 step3에서 처리 예정이므로 보존"
+    ],
+    "verification": {
+        "build": "npm run build - 통과 (0 errors)",
+        "test": "npm test - 9 test files, 83 tests all passed"
+    },
+    "known_issues": [],
+    "next_actions": [
+        "step1 (storage-layer): localStorage 키 확장 및 마이그레이션"
+    ],
+    "blockers": [],
+    "resume_hint": "step0 완료. step1 storage-layer 진행 시 src/lib/storage.ts의 STORAGE_KEYS에 새 키 추가 필요."
+}

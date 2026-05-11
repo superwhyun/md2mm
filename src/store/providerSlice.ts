@@ -19,6 +19,13 @@ const defaultSettings: AppSettings = {
     synthesisLanguage: 'ko',
     synthesisDepth: 'medium',
     customPrompt: '',
+    strongModelId: null,
+    lightModelId: null,
+    embeddingMode: 'auto',
+    embeddingApiKey: '',
+    embeddingModel: 'text-embedding-3-small',
+    similarityMergeThreshold: 0.88,
+    similarityAttachThreshold: 0.60,
 };
 
 export const createProviderSlice: StateCreator<ProviderSlice> = (set, get) => ({

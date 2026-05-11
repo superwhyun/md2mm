@@ -1,0 +1,56 @@
+{
+  "project": "llm-mindmap",
+  "phase": "incremental-vector-mindmap",
+  "steps": [
+    {
+      "step": 0,
+      "name": "model-settings",
+      "status": "completed"
+    },
+    {
+      "step": 1,
+      "name": "storage-layer",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "embedding-service",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "input-simplification",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "name": "initial-creation-flow",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "name": "subtree-generation",
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "name": "cosine-matching",
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "name": "pending-visual",
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "name": "confirm-bar",
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "name": "merge-logic",
+      "status": "pending"
+    }
+  ]
+}

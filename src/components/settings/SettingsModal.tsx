@@ -112,8 +112,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                             <div
                                 key={provider.id}
                                 className={`flex items-center justify-between p-3 rounded-xl border transition-all ${settings.defaultProviderId === provider.id
-                                        ? 'bg-blue-50/50 border-blue-200'
-                                        : 'bg-white border-zinc-200/50 hover:border-zinc-300'
+                                    ? 'bg-blue-50/50 border-blue-200'
+                                    : 'bg-white border-zinc-200/50 hover:border-zinc-300'
                                     }`}
                             >
                                 <div className="flex-1 min-w-0">
@@ -198,6 +198,126 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                             <p className="text-xs text-zinc-500">
                                 입력된 내용은 마인드맵 취합 시 시스템 프롬프트 끝에 추가됩니다.
                             </p>
+                        </div>
+                    </div>
+
+                    {/* Strong LLM Section */}
+                    <div className="pt-4 mt-4 border-t border-zinc-200/50">
+                        <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-3">
+                            초기 마인드맵 생성 모델
+                        </h3>
+                        <select
+                            value={settings.strongModelId ?? ''}
+                            onChange={(e) => updateSettings({ strongModelId: e.target.value || null })}
+                            className="w-full px-3 py-2 bg-white border border-zinc-200/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        >
+                            <option value="">기본 모델 사용</option>
+                            {providers.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.name} ({p.type})
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Light LLM Section */}
+                    <div className="pt-4 mt-4 border-t border-zinc-200/50">
+                        <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-3">
+                            추가 입력 / 병합 모델
+                        </h3>
+                        <select
+                            value={settings.lightModelId ?? ''}
+                            onChange={(e) => updateSettings({ lightModelId: e.target.value || null })}
+                            className="w-full px-3 py-2 bg-white border border-zinc-200/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        >
+                            <option value="">기본 모델 사용</option>
+                            {providers.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.name} ({p.type})
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Embedding Section */}
+                    <div className="pt-4 mt-4 border-t border-zinc-200/50">
+                        <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-3">
+                            임베딩 설정
+                        </h3>
+                        <div className="space-y-3">
+                            <div>
+                                <label className="block text-sm font-medium text-zinc-700 mb-1">
+                                    임베딩 모드
+                                </label>
+                                <select
+                                    value={settings.embeddingMode}
+                                    onChange={(e) => updateSettings({ embeddingMode: e.target.value as 'auto' | 'openai' | 'local' })}
+                                    className="w-full px-3 py-2 bg-white border border-zinc-200/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                                >
+                                    <option value="auto">Auto (OpenAI 우선, local fallback)</option>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="local">Local (Transformers.js)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-zinc-700 mb-1">
+                                    Embedding API Key
+                                </label>
+                                <input
+                                    type="password"
+                                    value={settings.embeddingApiKey}
+                                    onChange={(e) => updateSettings({ embeddingApiKey: e.target.value })}
+                                    placeholder="sk-..."
+                                    disabled={settings.embeddingMode === 'local'}
+                                    className="w-full px-3 py-2 bg-white border border-zinc-200/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 disabled:bg-zinc-100 disabled:text-zinc-400"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-zinc-700 mb-1">
+                                    Embedding 모델
+                                </label>
+                                <input
+                                    type="text"
+                                    value={settings.embeddingModel}
+                                    onChange={(e) => updateSettings({ embeddingModel: e.target.value })}
+                                    placeholder="text-embedding-3-small"
+                                    className="w-full px-3 py-2 bg-white border border-zinc-200/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-zinc-700 mb-1">
+                                    병합 유사도 임계값: {settings.similarityMergeThreshold.toFixed(2)}
+                                </label>
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="1"
+                                    step="0.01"
+                                    value={settings.similarityMergeThreshold}
+                                    onChange={(e) => updateSettings({ similarityMergeThreshold: parseFloat(e.target.value) })}
+                                    className="w-full accent-blue-600"
+                                />
+                                <p className="text-xs text-zinc-500 mt-1">
+                                    이 값 이상이면 기존 노드와 병합 (기본: 0.88)
+                                </p>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-zinc-700 mb-1">
+                                    부착 유사도 임계값: {settings.similarityAttachThreshold.toFixed(2)}
+                                </label>
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="1"
+                                    step="0.01"
+                                    value={settings.similarityAttachThreshold}
+                                    onChange={(e) => updateSettings({ similarityAttachThreshold: parseFloat(e.target.value) })}
+                                    className="w-full accent-blue-600"
+                                />
+                                <p className="text-xs text-zinc-500 mt-1">
+                                    이 값 이하면 새 루트 가지로 추가 (기본: 0.60)
+                                </p>
+                            </div>
                         </div>
                     </div>
 
