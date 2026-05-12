@@ -1,0 +1,30 @@
+{
+    "step": 4,
+    "name": "canvas-multiselect",
+    "status": "completed",
+    "summary": "MindMapCanvas.tsx 수정: Shift+click 비리프 노드 멀티셀렉트, 선택 하이라이트(배경+outline), mergePending 가드 추가",
+    "completed_work": [
+        "collectNodes 임포트 추가",
+        "toggleNodeSelection, clearNodeSelection, selectedNodeIds, mergePending store 액션/상태 추가",
+        "shiftPressedRef: window keydown/keyup 이벤트로 Shift 키 상태 추적",
+        "mergePendingRef: mergePending 값 ref 동기화 (selectNode 클로저에서 최신값 참조)",
+        "selectNode 리스너 확장: Shift+클릭 시 비리프 노드만 선택 가능, DIFFERENT_PARENT 토스트, 일반 클릭 시 선택 초기화, mergePending 시 선택 무시",
+        "selectedNodeIds 변경 시 모든 노드 순회하며 선택된 노드에 reshapeNode(background) + DOM outline 스타일 적용, 미선택 시 초기화",
+        "기존 operation 리스너 및 기존 selectNode 로직(previousTopicRef, selectedNodeRef) 보존"
+    ],
+    "files_changed": [
+        "src/components/mindmap/MindMapCanvas.tsx"
+    ],
+    "decisions": [
+        "mergePending은 selectNode 클로저에서 최신값을 참조할 수 있도록 useRef 패턴 사용",
+        "하이라이트는 reshapeNode(background: rgba(99,102,241,0.15)) + DOM style.outline 조합으로 적용",
+        "리프 노드는 선택 불가 (자식이 없는 노드)",
+        "mergePending=true일 때는 Shift 선택 자체를 무시 (가드)"
+    ],
+    "verification": "npx tsc --noEmit: exit code 0, 타입 에러 없음",
+    "known_issues": [],
+    "next_actions": [
+        "step5: rightpanel-integration — RightPanel에 MergeBar 마운트 및 useMergeHandler 연동"
+    ],
+    "resume_hint": "step5.md를 읽고 RightPanel.tsx에 MergeBar 컴포넌트 통합 (store/훅 연결)"
+}

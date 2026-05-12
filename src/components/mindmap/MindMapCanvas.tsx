@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import MindElixir from 'mind-elixir';
 import type { MindMapData, MindMapNode } from '../../types/index.js';
 import { toMindElixirFull, fromMindElixirData } from '../../lib/mindmap/transform.js';
+import { collectNodes } from '../../lib/mindmap/traverse.js';
 import { useStore } from '../../store/index.js';
 import { toast } from '../../lib/toast.js';
 interface MindMapCanvasProps {
@@ -30,7 +31,12 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
     const prevNodeDataRef = useRef<MindMapData['nodeData'] | null>(null);
     // 편집 완료 직후 발생하는 insertSibling을 무시하기 위한 플래그
     const justFinishedEditRef = useRef(false);
-    const { updateNode, deleteNode, setIsDirty, syncAddChildNode, setMindMap, data: storeData } = useStore();
+    const shiftPressedRef = useRef(false);
+    const mergePendingRef = useRef(false);
+    const {
+        updateNode, deleteNode, setIsDirty, syncAddChildNode, setMindMap, data: storeData,
+        toggleNodeSelection, clearNodeSelection, selectedNodeIds, mergePending,
+    } = useStore();
 
     useEffect(() => {
         if (mindRef.current) {
@@ -38,6 +44,27 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
         }
         return () => {
             (window as unknown as { __mindElixir: null }).__mindElixir = null;
+        };
+    }, []);
+
+    // mergePending 값 ref 동기화 (selectNode 클로저에서 최신값 참조용)
+    useEffect(() => {
+        mergePendingRef.current = mergePending;
+    }, [mergePending]);
+
+    // Shift 키 상태 추적
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Shift') shiftPressedRef.current = true;
+        };
+        const handleKeyUp = (e: KeyboardEvent) => {
+            if (e.key === 'Shift') shiftPressedRef.current = false;
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('keyup', handleKeyUp);
         };
     }, []);
 
@@ -59,9 +86,26 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
         mindRef.current = mind;
 
         mind.bus.addListener('selectNode', (nodeObj: unknown) => {
-            const node = nodeObj as { id: string; topic: string };
+            const node = nodeObj as { id: string; topic: string; children?: unknown[] };
             previousTopicRef.current = node.topic;
             selectedNodeRef.current = { id: node.id, topic: node.topic };
+
+            // mergePending 상태에서는 선택 무시 (ref로 최신값 참조)
+            if (mergePendingRef.current) return;
+
+            if (shiftPressedRef.current) {
+                const isLeaf = !node.children || (node.children as unknown[]).length === 0;
+                if (isLeaf) {
+                    toast.info('리프 노드는 선택할 수 없습니다. 상위 노드를 선택하세요.');
+                    return;
+                }
+                const result = toggleNodeSelection(node.id);
+                if ('error' in result && result.error === 'DIFFERENT_PARENT') {
+                    toast.error('같은 부모 노드를 가진 노드끼리만 선택할 수 있습니다.');
+                }
+            } else {
+                clearNodeSelection();
+            }
         });
 
         mind.bus.addListener('operation', (operation: unknown) => {
@@ -142,6 +186,26 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
             prevNodeDataRef.current = data.nodeData;
         }
     }, [data]);
+
+    // 선택된 노드 하이라이트 동기화
+    useEffect(() => {
+        if (!mindRef.current || !data) return;
+        const mind = mindRef.current;
+        const allNodes = collectNodes(data.nodeData);
+        allNodes.forEach((n) => {
+            const isSelected = selectedNodeIds.includes(n.id);
+            const el = mind.container.querySelector(`[data-id="${n.id}"]`);
+            if (!el) return;
+            if (isSelected) {
+                mind.reshapeNode(n.id, { background: 'rgba(99, 102, 241, 0.15)' });
+                (el as HTMLElement).style.outline = '2px solid rgb(99, 102, 241)';
+                (el as HTMLElement).style.borderRadius = '4px';
+            } else {
+                mind.reshapeNode(n.id, { background: '' });
+                (el as HTMLElement).style.outline = '';
+            }
+        });
+    }, [selectedNodeIds, data]);
 
     return (
         <>
