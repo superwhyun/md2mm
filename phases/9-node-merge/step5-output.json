@@ -1,0 +1,29 @@
+{
+    "step": 5,
+    "name": "rightpanel-integration",
+    "status": "completed",
+    "summary": "RightPanel.tsx에 MergeBar 통합 및 ConfirmBar와의 충돌 방지(elevated prop), useMergeHandler 훅 연동 완료",
+    "completed_work": [
+        "MergeBar.tsx: elevated prop 추가 (ConfirmBar 표시 중일 때 bottom-20으로 상향)",
+        "MergeBar.tsx: barClass 헬퍼 함수로 bottom-4 / bottom-20 동적 전환",
+        "RightPanel.tsx: MergeBar, useMergeHandler 임포트 추가",
+        "RightPanel.tsx: selectedNodeIds, mergePending, clearNodeSelection store 값 추가",
+        "RightPanel.tsx: useMergeHandler 훅 호출 (isMerging, handleMerge, handleMergeConfirm, handleCancel)",
+        "RightPanel.tsx: MergeBar 컴포넌트 추가 (elevated={pendingCount > 0})",
+        "MergeBar 내부 조건(selectedCount < 2 && !mergePending → null)에 의해 자동 표시/숨김"
+    ],
+    "files_changed": [
+        "src/components/mindmap/MergeBar.tsx",
+        "src/components/layout/RightPanel.tsx"
+    ],
+    "decisions": [
+        "elevated prop으로 ConfirmBar-MergeBar 겹침 방지 (bottom-20 vs bottom-4)",
+        "MergeBar는 내부 조건으로 null 반환하므로 RightPanel에서 별도 조건부 렌더링 불필요",
+        "기존 handleConfirm, handleRetry 로직 완전 보존"
+    ],
+    "verification": "npx tsc --noEmit: exit code 0, npm run build: exit code 0 (vite build 성공)",
+    "known_issues": [],
+    "next_actions": [],
+    "blockers": [],
+    "resume_hint": "Phase 9 완료. 다음 phase가 있으면 phases/index.json에서 확인."
+}

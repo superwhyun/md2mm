@@ -1,6 +1,7 @@
 {
   "project": "llm-mindmap",
   "phase": "node-merge",
+  "status": "completed",
   "steps": [
     {
       "step": 0,
@@ -30,7 +31,7 @@
     {
       "step": 5,
       "name": "rightpanel-integration",
-      "status": "pending"
+      "status": "completed"
     }
   ]
 }

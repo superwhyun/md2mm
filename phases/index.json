@@ -54,6 +54,12 @@
       "name": "incremental-vector-mindmap",
       "status": "completed",
       "description": "증분 벡터 마인드맵: 단일 입력 생성 + 추가 입력 시 임베딩 유사도 기반 서브트리 배치 + pending 확정 UX + 노드 병합"
+    },
+    {
+      "dir": "9-node-merge",
+      "name": "node-merge",
+      "status": "completed",
+      "description": "비리프 노드 멀티셀렉트 합병: Shift+click 선택 → LLM 재구성 → 부모 제목 업데이트 + 새 하위 노드 생성 (pending 확정 UX)"
     }
   ]
 }

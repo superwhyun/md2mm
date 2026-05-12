@@ -4,16 +4,23 @@ interface MergeBarProps {
     selectedCount: number;
     mergePending: boolean;
     isMerging: boolean;
+    elevated?: boolean;
     onMerge: () => void;
     onConfirm: () => void;
     onCancel: () => void;
     onClearSelection: () => void;
 }
 
+function barClass(elevated?: boolean) {
+    const base = 'absolute left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-[0_8px_32px_-8px_rgba(0,0,0,0.2)] border border-zinc-200/50 animate-in slide-in-from-bottom-2 duration-300';
+    return `${base} ${elevated ? 'bottom-20' : 'bottom-4'}`;
+}
+
 export function MergeBar({
     selectedCount,
     mergePending,
     isMerging,
+    elevated,
     onMerge,
     onConfirm,
     onCancel,
@@ -24,7 +31,7 @@ export function MergeBar({
     // 결과 확정 모드
     if (mergePending) {
         return (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-[0_8px_32px_-8px_rgba(0,0,0,0.2)] border border-zinc-200/50 animate-in slide-in-from-bottom-2 duration-300">
+            <div className={barClass(elevated)}>
                 <span className="text-sm font-medium text-zinc-700">
                     합병 결과를 확인하세요
                 </span>
@@ -50,7 +57,7 @@ export function MergeBar({
 
     // 선택 모드
     return (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-[0_8px_32px_-8px_rgba(0,0,0,0.2)] border border-zinc-200/50 animate-in slide-in-from-bottom-2 duration-300">
+        <div className={barClass(elevated)}>
             <span className="text-sm font-medium text-zinc-700">
                 {selectedCount}개 노드 선택됨
             </span>
