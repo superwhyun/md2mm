@@ -1,0 +1,31 @@
+{
+    "step": 3,
+    "name": "merge-bar",
+    "status": "completed",
+    "summary": "src/components/mindmap/MergeBar.tsx 신규 생성: 선택 모드 / 합병 진행 중 / 결과 확정 대기 세 가지 모드를 갖는 하단 컨트롤 바 UI",
+    "completed_work": [
+        "MergeBarProps 인터페이스 정의 (selectedCount, mergePending, isMerging, onMerge, onConfirm, onCancel, onClearSelection)",
+        "선택 모드: 'N개 노드 선택됨' + 합병 버튼(bg-violet-600) + 선택 해제 버튼",
+        "합병 진행 중: 합병 버튼 disabled + '합병 중...' 텍스트 + 스피너(아이콘만 표시)",
+        "결과 확정 모드: '합병 결과를 확인하세요' + 확정 버튼(bg-blue-600) + 취소 버튼",
+        "selectedCount < 2 && !mergePending 시 null 반환 (표시 안 함)",
+        "ConfirmBar와 동일한 absolute bottom-4 left-1/2 -translate-x-1/2 z-50 포지션 및 스타일 패턴 적용",
+        "@phosphor-icons/react의 GitMerge, CheckFat, X 아이콘 사용"
+    ],
+    "files_changed": [
+        "src/components/mindmap/MergeBar.tsx (신규)"
+    ],
+    "decisions": [
+        "ConfirmBar와 완전히 동일한 CSS 클래스/구조를 사용하여 일관성 유지",
+        "isMerging 상태에서 합병 버튼과 선택 해제 버튼 모두 disabled 처리",
+        "mergePending 모드와 selection 모드는 상호 배타적 (동시에 표시되지 않음)"
+    ],
+    "verification": "npx tsc --noEmit: exit code 0, 타입 에러 없음",
+    "known_issues": [
+        "MergeBar와 ConfirmBar가 동시에 표시될 때 겹침 문제는 step5(rightpanel-integration)에서 처리 예정"
+    ],
+    "next_actions": [
+        "step4: canvas-multiselect — MindMapCanvas에 Shift+click 선택 로직 및 MergeBar 통합"
+    ],
+    "resume_hint": "step4.md를 읽고 MindMapCanvas.tsx에 Shift+click 이벤트 핸들러 추가 및 MergeBar 마운트"
+}
