@@ -1,0 +1,28 @@
+{
+    "step": 1,
+    "name": "merge-prompt",
+    "status": "completed",
+    "summary": "src/lib/llm/mergePrompt.ts 신규 생성: 멀티셀렉트 노드 합병을 위한 LLM 프롬프트 빌더(buildMergePrompt)와 응답 파서(parseMergeResponse) 구현",
+    "completed_work": [
+        "MergeInput / MergeOutput 타입 정의 및 export",
+        "MergeResponseSchema Zod 스키마 정의 (MergeChildSchema 포함)",
+        "buildMergePrompt 함수: system 프롬프트에 노드 재구성 지침, user 프롬프트에 원본 부모 제목 + 노드별 topic/children 구조화 전달",
+        "parseMergeResponse 함수: parseResponse.ts 패턴 기반 4단계 fallback 파싱 (원문 → ```json → ``` → { } 추출)",
+        "파싱 실패 시 LLMError('parse') throw"
+    ],
+    "files_changed": [
+        "src/lib/llm/mergePrompt.ts (신규)"
+    ],
+    "decisions": [
+        "기존 prompt.ts의 buildCreationPrompt 및 parseResponse.ts의 parseMindMapResponse 패턴을 그대로 따름",
+        "부모 제목을 명시적으로 parentTitle로 분리하여 LLM이 재구성하도록 지시",
+        "중간 노드 2~4개 범위를 system 프롬프트에 명시 (원본 노드 수에 비례)",
+        "사용자 프롬프트는 부모 제목 + 각 노드의 topic 및 children을 마크다운 리스트 형태로 구조화"
+    ],
+    "verification": "npx tsc --noEmit: exit code 0, 타입 에러 없음",
+    "known_issues": [],
+    "next_actions": [
+        "step2: merge-handler - 합병 실행 핸들러 구현 (callLLM + buildMergePrompt + parseMergeResponse 조합)"
+    ],
+    "resume_hint": "step2.md를 읽고 src/lib/llm/mergeHandler.ts 생성 또는 기존 파일에 mergeNodes 함수 구현"
+}
