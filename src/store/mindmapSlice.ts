@@ -9,6 +9,8 @@ export interface MindmapSlice {
     isDirty: boolean;
     undoStack: MindMapNode[];
     redoStack: MindMapNode[];
+    selectedNodeIds: string[];
+    mergePending: boolean;
     setMindMap: (data: MindMapData) => void;
     updateNode: (id: string, topic: string) => void;
     addChildNode: (parentId: string) => string | undefined;
@@ -23,6 +25,15 @@ export interface MindmapSlice {
     confirmPendingNodes: () => void;
     removePendingNodes: () => void;
     mergeNodeInto: (targetNodeId: string, mergedTopic: string, additionalChildren: MindMapNode[]) => void;
+    toggleNodeSelection: (id: string) => { ok: true } | { error: 'DIFFERENT_PARENT' };
+    clearNodeSelection: () => void;
+    setMergePending: (pending: boolean) => void;
+    replaceMergeResult: (
+        nodeIdsToRemove: string[],
+        parentId: string,
+        newParentTopic: string,
+        newChildren: MindMapNode[],
+    ) => void;
 }
 
 export function countPendingNodes(data: MindMapData): number {
@@ -44,6 +55,8 @@ const initialState = {
     isDirty: false,
     undoStack: [] as MindMapNode[],
     redoStack: [] as MindMapNode[],
+    selectedNodeIds: [] as string[],
+    mergePending: false,
 };
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -93,6 +106,28 @@ function deleteNodeFromTree(node: MindMapNode, id: string): MindMapNode | null {
 
 function deepClone<T>(obj: T): T {
     return JSON.parse(JSON.stringify(obj));
+}
+
+function findParentId(root: MindMapNode, childId: string): string | null {
+    if (root.children) {
+        for (const child of root.children) {
+            if (child.id === childId) return root.id;
+            const found = findParentId(child, childId);
+            if (found !== null) return found;
+        }
+    }
+    return null;
+}
+
+function removeNodesFromTree(node: MindMapNode, ids: Set<string>): MindMapNode | null {
+    if (ids.has(node.id)) return null;
+    if (node.children) {
+        const newChildren = node.children
+            .map((child) => removeNodesFromTree(child, ids))
+            .filter((child): child is MindMapNode => child !== null);
+        return { ...node, children: newChildren.length > 0 ? newChildren : undefined };
+    }
+    return node;
 }
 
 export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
@@ -302,6 +337,98 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
 
         const updatedData = { ...data, nodeData: updatedNodeData };
         set({ data: updatedData, isDirty: true, redoStack: [] });
+        storageSet(STORAGE_KEYS.MINDMAP, updatedData);
+    },
+
+    toggleNodeSelection: (id: string) => {
+        const { data, selectedNodeIds } = get();
+        if (!data) return { error: 'DIFFERENT_PARENT' as const };
+
+        const alreadySelected = selectedNodeIds.includes(id);
+
+        if (alreadySelected) {
+            // toggle off
+            set({ selectedNodeIds: selectedNodeIds.filter((nid) => nid !== id) });
+            return { ok: true as const };
+        }
+
+        // toggle on: check same-parent constraint
+        if (selectedNodeIds.length > 0) {
+            const firstParent = findParentId(data.nodeData, selectedNodeIds[0]);
+            const newParent = findParentId(data.nodeData, id);
+            if (firstParent !== newParent) {
+                return { error: 'DIFFERENT_PARENT' as const };
+            }
+        }
+
+        set({ selectedNodeIds: [...selectedNodeIds, id] });
+        return { ok: true as const };
+    },
+
+    clearNodeSelection: () => {
+        set({ selectedNodeIds: [] });
+    },
+
+    setMergePending: (pending: boolean) => {
+        set({ mergePending: pending });
+    },
+
+    replaceMergeResult: (
+        nodeIdsToRemove: string[],
+        parentId: string,
+        newParentTopic: string,
+        newChildren: MindMapNode[],
+    ) => {
+        const { data, _pushUndo } = get();
+        if (!data) return;
+
+        _pushUndo(data.nodeData);
+
+        const idsToRemoveSet = new Set(nodeIdsToRemove);
+
+        // 1. Remove selected nodes from tree
+        let updatedNodeData = removeNodesFromTree(data.nodeData, idsToRemoveSet);
+        if (!updatedNodeData) return;
+
+        // 2. Update parent topic
+        updatedNodeData = updateNodeInTree(updatedNodeData, parentId, { topic: newParentTopic });
+
+        // 3. Add new children with pending: true
+        function markPending(node: MindMapNode): MindMapNode {
+            return {
+                ...node,
+                pending: true,
+                children: (node.children || []).map(markPending),
+            };
+        }
+
+        function appendChildren(node: MindMapNode, pid: string, childNodes: MindMapNode[]): MindMapNode {
+            if (node.id === pid) {
+                return {
+                    ...node,
+                    children: [...(node.children || []), ...childNodes],
+                };
+            }
+            if (node.children) {
+                return {
+                    ...node,
+                    children: node.children.map((c) => appendChildren(c, pid, childNodes)),
+                };
+            }
+            return node;
+        }
+
+        const pendingChildren = newChildren.map(markPending);
+        updatedNodeData = appendChildren(updatedNodeData, parentId, pendingChildren);
+
+        const updatedData = { ...data, nodeData: updatedNodeData };
+        set({
+            data: updatedData,
+            selectedNodeIds: [],
+            mergePending: true,
+            isDirty: true,
+            redoStack: [],
+        });
         storageSet(STORAGE_KEYS.MINDMAP, updatedData);
     },
 });

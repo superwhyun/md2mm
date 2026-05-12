@@ -1,0 +1,36 @@
+{
+  "project": "llm-mindmap",
+  "phase": "node-merge",
+  "steps": [
+    {
+      "step": 0,
+      "name": "store-selection",
+      "status": "completed"
+    },
+    {
+      "step": 1,
+      "name": "merge-prompt",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "merge-handler",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "merge-bar",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "name": "canvas-multiselect",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "name": "rightpanel-integration",
+      "status": "pending"
+    }
+  ]
+}
