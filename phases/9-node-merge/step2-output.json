@@ -1,0 +1,30 @@
+{
+    "step": 2,
+    "name": "merge-handler",
+    "status": "completed",
+    "summary": "src/hooks/useMergeHandler.ts 신규 생성: LLM 합병 호출 오케스트레이션 훅 (handleMerge / handleConfirm / handleCancel)",
+    "completed_work": [
+        "UseMergeHandlerReturn 타입 정의 (isMerging, handleMerge, handleConfirm, handleCancel)",
+        "assignIds 헬퍼: MergeOutput children에 재귀적으로 id 부여하여 MindMapNode[] 변환",
+        "findParentId / findNodeById / extractNodeData 로컬 헬퍼 함수 구현",
+        "handleMerge: selectedNodeIds로 노드 수집 → buildMergePrompt → callLLM(strongModel) → parseMergeResponse → assignIds → replaceMergeResult",
+        "handleConfirm: confirmPendingNodes + setMergePending(false)",
+        "handleCancel: removePendingNodes + setMergePending(false) + clearNodeSelection",
+        "에러 처리: provider 없음, 노드 2개 미만, 부모 탐색 실패, LLM 오류 등 toast.error 처리"
+    ],
+    "files_changed": [
+        "src/hooks/useMergeHandler.ts (신규)"
+    ],
+    "decisions": [
+        "findParentId, findNodeById, extractNodeData는 useMergeHandler 내부에 로컬 헬퍼로 구현 (store에서 export하지 않음)",
+        "MergeChildNode 타입을 재귀적으로 정의하여 assignIds에서 타입 호환성 확보",
+        "useSubmitHandler.ts 패턴을 따라 useCallback + useState 사용",
+        "스트리밍 없이 단순 callLLM 호출 (step2 범위 외)"
+    ],
+    "verification": "npx tsc --noEmit: exit code 0, 타입 에러 없음",
+    "known_issues": [],
+    "next_actions": [
+        "step3: merge-bar - 합병 컨트롤 바 UI 컴포넌트 구현 (선택된 노드 수 표시, 합병 실행/확정/취소 버튼)"
+    ],
+    "resume_hint": "step3.md를 읽고 src/components/mindmap/MergeBar.tsx 생성"
+}
