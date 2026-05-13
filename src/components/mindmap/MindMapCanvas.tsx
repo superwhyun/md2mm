@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import MindElixir from 'mind-elixir';
 import type { MindMapData, MindMapNode } from '../../types/index.js';
 import { toMindElixirFull, fromMindElixirData } from '../../lib/mindmap/transform.js';
-import { collectNodes } from '../../lib/mindmap/traverse.js';
 import { useStore } from '../../store/index.js';
 import { toast } from '../../lib/toast.js';
+
 interface MindMapCanvasProps {
     data: MindMapData;
     mindRef?: React.MutableRefObject<InstanceType<typeof MindElixir> | null>;
@@ -30,12 +30,16 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
     const skipRefreshRef = useRef(false);
     const prevNodeDataRef = useRef<MindMapData['nodeData'] | null>(null);
     // 편집 완료 직후 발생하는 insertSibling을 무시하기 위한 플래그
+    // capture-phase keydown 인터셉터가 Enter 직전에 true로 설정, setTimeout(0)으로 리셋
     const justFinishedEditRef = useRef(false);
+    const justFinishedEditTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const shiftPressedRef = useRef(false);
     const mergePendingRef = useRef(false);
+    // non-Shift 클릭으로 마지막 선택된 노드 ID (멀티셀렉트 첫 진입 시 포함용)
+    const lastNormalClickNodeRef = useRef<string | null>(null);
     const {
-        updateNode, deleteNode, setIsDirty, syncAddChildNode, setMindMap, data: storeData,
-        toggleNodeSelection, clearNodeSelection, selectedNodeIds, mergePending,
+        updateNode, deleteNode, setIsDirty, syncAddChildNode, setMindMap,
+        toggleNodeSelection, clearNodeSelection, mergePending,
     } = useStore();
 
     useEffect(() => {
@@ -45,9 +49,9 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
         return () => {
             (window as unknown as { __mindElixir: null }).__mindElixir = null;
         };
-    }, []);
+    }, [mindRef]);
 
-    // mergePending 값 ref 동기화 (selectNode 클로저에서 최신값 참조용)
+    // mergePending / data ref 동기화 (selectNode 클로저에서 최신값 참조용)
     useEffect(() => {
         mergePendingRef.current = mergePending;
     }, [mergePending]);
@@ -81,30 +85,93 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
             keypress: true,
         });
 
-        const mindData = toMindElixirFull(data);
-        mind.init(mindData);
+        // 초기 데이터 로드 (mount 시 1회)
+        const initialData = useStore.getState().data;
+        if (initialData) {
+            mind.init(toMindElixirFull(initialData));
+        }
         mindRef.current = mind;
 
-        mind.bus.addListener('selectNode', (nodeObj: unknown) => {
-            const node = nodeObj as { id: string; topic: string; children?: unknown[] };
-            previousTopicRef.current = node.topic;
-            selectedNodeRef.current = { id: node.id, topic: node.topic };
+        // [IME 대응] contentEditable 편집 중 Enter/Tab -> blur 직전에 flag 설정
+        // capture phase로 Mind-Elixir 핸들러보다 먼저 실행되어 flag가 확실히 세팅됨
+        const handleEditKeyDown = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement | null;
+            if (!target) return;
+            if ((e.key !== 'Enter' && e.key !== 'Tab') || e.shiftKey) return;
+            // contentEditable 편집 중일 때만
+            if (target.contentEditable !== 'true') return;
+            justFinishedEditRef.current = true;
+            if (justFinishedEditTimerRef.current) clearTimeout(justFinishedEditTimerRef.current);
+            justFinishedEditTimerRef.current = setTimeout(() => {
+                justFinishedEditRef.current = false;
+            }, 0);
+        };
+        // Mind-Elixir container에 capture phase로 등록 (Mind-Elixir 내부 blur 핸들러보다 먼저 실행)
+        mind.container.addEventListener('keydown', handleEditKeyDown, true);
 
-            // mergePending 상태에서는 선택 무시 (ref로 최신값 참조)
+        mind.bus.addListener('selectNode', (...args: unknown[]) => {
+            const nodeObj = args[0] as { id: string; topic: string; children?: unknown[] };
+            const clickEvent = args[1] as MouseEvent | undefined;
+            previousTopicRef.current = nodeObj.topic;
+            selectedNodeRef.current = { id: nodeObj.id, topic: nodeObj.topic };
+
             if (mergePendingRef.current) return;
 
-            if (shiftPressedRef.current) {
-                const isLeaf = !node.children || (node.children as unknown[]).length === 0;
-                if (isLeaf) {
+            // clickEvent.shiftKey 가 가장 신뢰할 수 있음, 없으면 ref fallback
+            const isShift = clickEvent?.shiftKey ?? shiftPressedRef.current;
+
+            if (isShift) {
+                // children 확인: 1차 이벤트 nodeObj, 2차 mind.getData() fallback
+                const hasChildren = (() => {
+                    if (Array.isArray(nodeObj.children) && nodeObj.children.length > 0) return true;
+                    try {
+                        const raw = mind.getData() as { nodeData: { id: string; topic: string; children?: unknown[] } };
+                        const search = (n: { id: string; topic: string; children?: unknown[] }, targetId: string): boolean => {
+                            if (n.id === targetId) return Array.isArray(n.children) && n.children.length > 0;
+                            if (n.children) {
+                                for (const c of n.children) {
+                                    if (search(c as { id: string; topic: string; children?: unknown[] }, targetId)) return true;
+                                }
+                            }
+                            return false;
+                        };
+                        return search(raw.nodeData, nodeObj.id);
+                    } catch {
+                        return false;
+                    }
+                })();
+                if (!hasChildren) {
                     toast.info('리프 노드는 선택할 수 없습니다. 상위 노드를 선택하세요.');
                     return;
                 }
-                const result = toggleNodeSelection(node.id);
+
+                // 멀티셀렉트 첫 진입: 직전 non-Shift 클릭 노드도 선택에 포함
+                const preState = useStore.getState();
+                if (preState.selectedNodeIds.length === 0 && lastNormalClickNodeRef.current) {
+                    toggleNodeSelection(lastNormalClickNodeRef.current);
+                }
+
+                const result = toggleNodeSelection(nodeObj.id);
                 if ('error' in result && result.error === 'DIFFERENT_PARENT') {
                     toast.error('같은 부모 노드를 가진 노드끼리만 선택할 수 있습니다.');
+                    return;
                 }
+
+                // Mind-Elixir 시각적 선택 동기화
+                const updatedIds = useStore.getState().selectedNodeIds;
+                const elems = updatedIds
+                    .map((id) => mind.findEle(id))
+                    .filter((el): el is Element => el !== null);
+                if (elems.length > 0) {
+                    mind.selectNodes(elems);
+                } else {
+                    mind.unselectNodes();
+                }
+                lastNormalClickNodeRef.current = null;
             } else {
+                lastNormalClickNodeRef.current = nodeObj.id;
                 clearNodeSelection();
+                // Mind-Elixir 네이티브 단일 선택을 그대로 유지 (unselectNodes 호출 안 함)
             }
         });
 
@@ -115,8 +182,9 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
                 const { id, topic } = op.obj;
                 if (!topic || topic.trim() === '') {
                     const prevTopic = previousTopicRef.current || '노드';
-                    if (mind.container.querySelector(`[data-id="${id}"]`)) {
-                        mind.reshapeNode(id, { topic: prevTopic });
+                    const ele = mind.findEle(id);
+                    if (ele) {
+                        mind.reshapeNode(ele, { topic: prevTopic });
                     }
                     toast.error('노드 텍스트는 비워둘 수 없습니다.');
                     return;
@@ -124,12 +192,10 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
                 skipRefreshRef.current = true;
                 updateNode(id, topic);
                 setIsDirty(true);
-                // 편집 완료 직후 insertSibling 무시
-                justFinishedEditRef.current = true;
+                // flag는 capture-phase keydown 인터셉터가 설정/리셋 관리
             } else if (op.name === 'insertSibling') {
-                // 편집 완료 직후의 insertSibling은 무시 (Enter로 편집 완료만 하고 sibling 생성은 원치 않음)
+                // 편집 완료 직후 Enter/Tab으로 인한 insertSibling 무시
                 if (justFinishedEditRef.current) {
-                    justFinishedEditRef.current = false;
                     return;
                 }
                 // 선택 상태에서 Enter → sibling 생성 (정상 동작)
@@ -137,16 +203,18 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
                     const { id, topic, parent } = op.obj as { id: string; topic: string; parent?: { id: string } };
                     if (parent?.id) {
                         skipRefreshRef.current = true;
-                        syncAddChildNode(parent.id, id, topic);
-                        setIsDirty(true);
+                        // setTimeout(0): Mind-Elixir editTopic 완료 후 store 갱신 (편집 방해 방지)
+                        const pid = parent.id;
+                        setTimeout(() => syncAddChildNode(pid, id, topic), 0);
                     }
                 }
             } else if (op.name === 'moveNode') {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const raw = mind.getData() as any;
                 const newNodeData = fromMindElixirData(raw);
-                if (storeData?.nodeData) {
-                    mergePendingFlags(newNodeData, storeData.nodeData);
+                const currentData = useStore.getState().data;
+                if (currentData?.nodeData) {
+                    mergePendingFlags(newNodeData, currentData.nodeData);
                 }
                 skipRefreshRef.current = true;
                 setMindMap({ nodeData: newNodeData });
@@ -155,8 +223,9 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
                 const { id, topic, parent } = op.obj as { id: string; topic: string; parent?: { id: string } };
                 if (parent?.id) {
                     skipRefreshRef.current = true;
-                    syncAddChildNode(parent.id, id, topic);
-                    setIsDirty(true);
+                    // setTimeout(0): Mind-Elixir editTopic 완료 후 store 갱신 (편집 방해 방지)
+                    const pid = parent.id;
+                    setTimeout(() => syncAddChildNode(pid, id, topic), 0);
                 }
             } else if (op.name === 'removeNode' && op.obj) {
                 const { id } = op.obj as { id: string };
@@ -167,10 +236,12 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
         });
 
         return () => {
+            if (justFinishedEditTimerRef.current) clearTimeout(justFinishedEditTimerRef.current);
+            mind.container.removeEventListener('keydown', handleEditKeyDown, true);
             mind.destroy();
             mindRef.current = null;
         };
-    }, []);
+    }, [mindRef, updateNode, deleteNode, setIsDirty, syncAddChildNode, setMindMap, toggleNodeSelection, clearNodeSelection]);
 
     useEffect(() => {
         if (mindRef.current) {
@@ -185,27 +256,24 @@ export function MindMapCanvas({ data, mindRef: externalMindRef }: MindMapCanvasP
             mindRef.current.refresh(toMindElixirFull(data));
             prevNodeDataRef.current = data.nodeData;
         }
-    }, [data]);
+    }, [data, mindRef]);
 
-    // 선택된 노드 하이라이트 동기화
+    // 마인드맵 데이터 변경(리프레시) 후 멀티셀렉트 시각 복원
     useEffect(() => {
-        if (!mindRef.current || !data) return;
         const mind = mindRef.current;
-        const allNodes = collectNodes(data.nodeData);
-        allNodes.forEach((n) => {
-            const isSelected = selectedNodeIds.includes(n.id);
-            const el = mind.container.querySelector(`[data-id="${n.id}"]`);
-            if (!el) return;
-            if (isSelected) {
-                mind.reshapeNode(n.id, { background: 'rgba(99, 102, 241, 0.15)' });
-                (el as HTMLElement).style.outline = '2px solid rgb(99, 102, 241)';
-                (el as HTMLElement).style.borderRadius = '4px';
-            } else {
-                mind.reshapeNode(n.id, { background: '' });
-                (el as HTMLElement).style.outline = '';
-            }
-        });
-    }, [selectedNodeIds, data]);
+        if (!mind) return;
+        // useStore.getState()로 최신 selectedNodeIds 참조 (클로저 staleness 방지)
+        const ids = useStore.getState().selectedNodeIds;
+        if (ids.length === 0) return;
+
+        const elems = ids
+            .map((id) => mind.findEle(id))
+            .filter((el): el is Element => el !== null);
+
+        if (elems.length > 0) {
+            mind.selectNodes(elems);
+        }
+    }, [data, mindRef]);
 
     return (
         <>

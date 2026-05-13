@@ -280,11 +280,14 @@ export const createMindmapSlice: StateCreator<MindmapSlice> = (set, get) => ({
         if (!data) return;
 
         function unmarkPending(node: MindMapNode): MindMapNode {
-            const { pending: _, ...rest } = node;
-            return {
-                ...rest,
-                children: (node.children || []).map(unmarkPending),
+            const newNode: MindMapNode = {
+                id: node.id,
+                topic: node.topic,
             };
+            if (node.children) {
+                newNode.children = node.children.map(unmarkPending);
+            }
+            return newNode;
         }
 
         const updatedNodeData = unmarkPending(data.nodeData);

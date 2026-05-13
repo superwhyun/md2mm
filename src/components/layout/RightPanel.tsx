@@ -31,6 +31,12 @@ export function RightPanel() {
         clearNodeSelection,
     } = useStore();
 
+    const handleClearSelection = useCallback(() => {
+        clearNodeSelection();
+        const mind = (window as unknown as { __mindElixir?: { unselectNodes: () => void } }).__mindElixir;
+        if (mind) mind.unselectNodes();
+    }, [clearNodeSelection]);
+
     const mindRef = useRef<InstanceType<typeof MindElixir> | null>(null);
 
     const { isMerging, handleMerge, handleConfirm: handleMergeConfirm, handleCancel } = useMergeHandler();
@@ -67,7 +73,7 @@ export function RightPanel() {
             const placement = await placeSubtree(subtree, settings);
             useStore.getState().addPendingSubtree(placement.targetNodeId, subtree);
             toast.success('서브트리가 다시 생성되었습니다.');
-        } catch (error) {
+        } catch {
             toast.error('재시도 실패');
         }
     }, [removePendingNodes, settings, providers, inputText]);
@@ -97,7 +103,7 @@ export function RightPanel() {
                     onMerge={handleMerge}
                     onConfirm={handleMergeConfirm}
                     onCancel={handleCancel}
-                    onClearSelection={clearNodeSelection}
+                    onClearSelection={handleClearSelection}
                 />
                 <StreamingOverlay />
             </div>

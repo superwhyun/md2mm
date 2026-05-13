@@ -96,6 +96,12 @@ body {
     display: none !important;
 }
 
+/* mind-elixir 멀티셀렉트 테두리 2배 두껍게 (기본 2px → 4px) */
+.map-container .selected {
+    outline-width: 4px !important;
+    outline-offset: 2px !important;
+}
+
 /* Pending node styling */
 mind-elixir-node[style*="rgba(245, 158, 11)"] {
     border-radius: 8px;

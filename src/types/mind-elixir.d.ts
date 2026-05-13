@@ -35,10 +35,13 @@ declare module 'mind-elixir' {
         getData(): MindElixirData;
         toCenter(): void;
         scale(factor: number): void;
-        reshapeNode(nodeId: string, styles: { background?: string; color?: string }): void;
-        reshapeNode(nodeId: string, data: { topic: string }): void;
+        // reshapeNode의 첫 인자는 실제로 DOM element (문자열 ID가 아님)
+        reshapeNode(ele: Element, styles: { background?: string; color?: string }): void;
+        reshapeNode(ele: Element, data: { topic: string }): void;
         beginEdit(ele: Element): void;
         findEle(id: string): Element | null;
+        selectNodes(nodes: Element[]): void;
+        unselectNodes(): void;
 
         bus: {
             addListener(event: string, callback: (operation: unknown) => void): void;

@@ -21,13 +21,13 @@ export function MindMapSearch({ mindRef }: MindMapSearchProps) {
 
         const allNodes = collectNodes(data.nodeData);
 
-        const nodeExists = (id: string) =>
-            !!mind.container.querySelector(`[data-id="${id}"]`);
+        const findEl = (id: string) => mind.findEle(id);
 
         if (!searchQuery.trim()) {
             // 검색어 없으면 모든 노드 스타일 초기화
             allNodes.forEach((node) => {
-                if (nodeExists(node.id)) mind.reshapeNode(node.id, { background: '' });
+                const el = findEl(node.id);
+                if (el) mind.reshapeNode(el, { background: '' });
             });
             setMatchCount(0);
             return;
@@ -37,13 +37,14 @@ export function MindMapSearch({ mindRef }: MindMapSearchProps) {
         let matches = 0;
 
         allNodes.forEach((node) => {
-            if (!nodeExists(node.id)) return;
+            const el = findEl(node.id);
+            if (!el) return;
             const isMatch = node.topic.toLowerCase().includes(lowerQuery);
             if (isMatch) {
                 matches++;
-                mind.reshapeNode(node.id, { background: '#fef3c7' });
+                mind.reshapeNode(el, { background: '#fef3c7' });
             } else {
-                mind.reshapeNode(node.id, { background: '#e4e4e7' });
+                mind.reshapeNode(el, { background: '#e4e4e7' });
             }
         });
 
@@ -55,6 +56,24 @@ export function MindMapSearch({ mindRef }: MindMapSearchProps) {
         performSearch(query);
     }, [query, performSearch]);
 
+    // 검색창 닫기
+    const handleClose = useCallback(() => {
+        setIsOpen(false);
+        setQuery('');
+        // 모든 노드 스타일 초기화
+        const mind = mindRef.current;
+        if (mind && data) {
+            const allNodes = collectNodes(data.nodeData);
+            allNodes.forEach((node) => {
+                const el = mind.findEle(node.id);
+                if (el) {
+                    mind.reshapeNode(el, { background: '' });
+                }
+            });
+        }
+        setMatchCount(0);
+    }, [mindRef, data]);
+
     // ESC 키 핸들러
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,24 +84,7 @@ export function MindMapSearch({ mindRef }: MindMapSearchProps) {
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen]);
-
-    // 검색창 닫기
-    const handleClose = () => {
-        setIsOpen(false);
-        setQuery('');
-        // 모든 노드 스타일 초기화
-        const mind = mindRef.current;
-        if (mind && data) {
-            const allNodes = collectNodes(data.nodeData);
-            allNodes.forEach((node) => {
-                if (mind.container.querySelector(`[data-id="${node.id}"]`)) {
-                    mind.reshapeNode(node.id, { background: '' });
-                }
-            });
-        }
-        setMatchCount(0);
-    };
+    }, [isOpen, handleClose]);
 
     // 검색창 열기
     const handleOpen = () => {
